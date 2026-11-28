@@ -201,4 +201,9 @@ public partial class VueMoisEpuree : UserControl
         e.Handled = true;
         d.Deplacer(deplace.Id, Equals(colonne.Tag, "gauche"), int.MaxValue);
     }
+
+    private void ModifierAncienSolde(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+        FenetreAncienSolde.Ouvrir((FrameworkElement)sender);
+
+    private void ReporterOperation(object sender, RoutedEventArgs e) => FenetreReporter.Ouvrir((FrameworkElement)sender);
 }

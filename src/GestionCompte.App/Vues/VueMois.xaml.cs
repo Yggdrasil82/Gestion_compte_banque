@@ -60,4 +60,9 @@ public partial class VueMois : UserControl
         ColonneCategorie.Visibility = _mois.ACategories ? Visibility.Visible : Visibility.Collapsed;
         ColonneVirement.Visibility = _mois.Comptes.Disponibles ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void ModifierAncienSolde(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+        FenetreAncienSolde.Ouvrir((FrameworkElement)sender);
+
+    private void ReporterOperation(object sender, RoutedEventArgs e) => FenetreReporter.Ouvrir((FrameworkElement)sender);
 }

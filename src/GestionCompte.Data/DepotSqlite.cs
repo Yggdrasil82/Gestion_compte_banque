@@ -26,8 +26,9 @@ public sealed class DepotSqlite
     /// Version 11 : virements liés entre comptes.
     /// Version 12 : portefeuille de bourse (module « Bourse »).
     /// Version 13 : trace de l'import qui a validé chaque opération et revenu.
+    /// Version 14 : ancien solde corrigé à la main pour un mois.
     /// </remarks>
-    public const int VersionSchema = 13;
+    public const int VersionSchema = 14;
 
     public DepotSqlite(string cheminFichier)
     {
@@ -105,9 +106,14 @@ public sealed class DepotSqlite
         };
         var moisParId = new Dictionary<long, MoisBudget>();
 
-        Lire(connexion, "SELECT id, annee, mois FROM mois ORDER BY annee, mois", l =>
+        // Colonne absente avant le format 14.
+        var ancienSoldeCorrige = ColonneExiste(connexion, "mois", "ancien_solde_corrige") ? "ancien_solde_corrige" : "NULL";
+        Lire(connexion, $"SELECT id, annee, mois, {ancienSoldeCorrige} FROM mois ORDER BY annee, mois", l =>
         {
-            var mois = new MoisBudget(new PeriodeMois(l.GetInt32(1), l.GetInt32(2)));
+            var mois = new MoisBudget(new PeriodeMois(l.GetInt32(1), l.GetInt32(2)))
+            {
+                AncienSoldeCorrige = l.IsDBNull(3) ? null : LireDecimal(l.GetString(3)),
+            };
             compte.AjouterMoisExistant(mois);
             moisParId.Add(l.GetInt64(0), mois);
         });
@@ -282,8 +288,9 @@ public sealed class DepotSqlite
         foreach (var mois in compte.Mois)
         {
             var moisId = (long)ExecuterScalaire(connexion,
-                "INSERT INTO mois (annee, mois) VALUES ($a, $m) RETURNING id",
-                ("$a", mois.Periode.Annee), ("$m", mois.Periode.Mois))!;
+                "INSERT INTO mois (annee, mois, ancien_solde_corrige) VALUES ($a, $m, $s) RETURNING id",
+                ("$a", mois.Periode.Annee), ("$m", mois.Periode.Mois),
+                ("$s", mois.AncienSoldeCorrige is { } corrige ? EcrireDecimal(corrige) : null))!;
 
             foreach (var (revenu, ordre) in mois.Revenus.Select((r, i) => (r, i)))
                 Executer(connexion,
@@ -482,6 +489,8 @@ public sealed class DepotSqlite
             Executer(connexion, "ALTER TABLE operation ADD COLUMN trace_import TEXT");
         if (!ColonneExiste(connexion, "mois_revenu", "trace_import"))
             Executer(connexion, "ALTER TABLE mois_revenu ADD COLUMN trace_import TEXT");
+        if (!ColonneExiste(connexion, "mois", "ancien_solde_corrige"))
+            Executer(connexion, "ALTER TABLE mois ADD COLUMN ancien_solde_corrige TEXT");
         Executer(connexion, $"PRAGMA user_version = {VersionSchema}");
     }
 

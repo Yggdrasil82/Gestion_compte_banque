@@ -324,6 +324,20 @@ internal static class Captures
             vm.Apparence.VueMoisEpuree = false;
             hauteurSpeciale = null;
 
+            // 2.21 : ancien solde corrigé à la main (décalage avec la banque), sa fenêtre, et le report d'une opération.
+            if (vm.MoisCourant is { } moisCorrige)
+            {
+                var calcule = moisCorrige.AncienSolde;
+                moisCorrige.CorrigerAncienSolde(calcule - 12.40m);
+                await Capturer(("52-mois-ancien-solde-corrige-ocean", Ambiance.Ocean, false, MainViewModel.OngletMois, false));
+                await CapturerFenetre(new FenetreAncienSolde(moisCorrige.Periode.Libelle, moisCorrige.AncienSolde, calcule, corrige: true),
+                    Path.Combine(dossier, "53-ancien-solde.png"));
+                moisCorrige.CorrigerAncienSolde(null);
+                var suivants = new[] { moisCorrige.Periode.Suivant(), moisCorrige.Periode.Suivant().Suivant() };
+                await CapturerFenetre(new FenetreReporter("Chèque Garage Martin", moisCorrige.Periode.Libelle, suivants),
+                    Path.Combine(dossier, "54-reporter-operation.png"));
+            }
+
             // Bilan : sur un troisième compte d'exemple qui a presque deux ans de mois.
             new DepotSqlite(registre.Chemin(registre.Ajouter("Compte joint"))).Enregistrer(ConfigurationParDefaut.CreerDemoHistorique());
             vm.CompteActif = "Compte joint";

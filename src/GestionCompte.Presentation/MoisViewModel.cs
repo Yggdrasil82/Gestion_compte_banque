@@ -126,6 +126,15 @@ public sealed partial class MoisViewModel : ObservableObject
             : Operations.Elements.OrderBy(o => o.Position).ToList();
 
     [ObservableProperty] private decimal _ancienSolde;
+
+    /// <summary>Ancien solde calculé (fin du mois précédent), même quand il a été corrigé à la main.</summary>
+    [ObservableProperty] private decimal _ancienSoldeCalcule;
+
+    /// <summary>Vrai quand l'ancien solde a été saisi à la main (depuis la 2.21).</summary>
+    [ObservableProperty] private bool _ancienSoldeEstCorrige;
+
+    /// <summary>Info-bulle de l'ancien solde : comment le modifier, ou l'écart avec le calcul quand il est corrigé.</summary>
+    [ObservableProperty] private string _infoAncienSolde = "";
     [ObservableProperty] private decimal _totalRevenus;
     [ObservableProperty] private decimal _soldeDepart;
     [ObservableProperty] private decimal _totalReserveEnveloppes;
@@ -151,6 +160,13 @@ public sealed partial class MoisViewModel : ObservableObject
         var resultat = _compte.Calculer(_mois.Periode);
 
         AncienSolde = resultat.AncienSolde;
+        AncienSoldeCalcule = resultat.AncienSoldeCalcule;
+        AncienSoldeEstCorrige = resultat.AncienSoldeEstCorrige;
+        var ecart = resultat.AncienSolde - resultat.AncienSoldeCalcule;
+        InfoAncienSolde = resultat.AncienSoldeEstCorrige
+            ? $"Ancien solde corrigé à la main ({(ecart >= 0 ? "+" : "−")}{Montants.Formater(Math.Abs(ecart))} € par rapport au calcul : "
+              + $"{Montants.Formater(resultat.AncienSoldeCalcule)} €). Cliquez pour le modifier ou revenir au calcul automatique."
+            : "Solde de fin du mois précédent. Cliquez pour le corriger s'il y a un décalage avec la banque.";
         TotalRevenus = resultat.TotalRevenus;
         SoldeDepart = resultat.SoldeDepart;
         TotalReserveEnveloppes = resultat.Enveloppes.Sum(e => e.Reste);
@@ -198,6 +214,44 @@ public sealed partial class MoisViewModel : ObservableObject
 
     /// <summary>Premier compte cumulé (en général l'épargne), affiché dans une tuile ; null s'il n'y en a pas.</summary>
     public CompteCumulViewModel? CompteCumulPrincipal => ComptesCumul.Count > 0 ? ComptesCumul[0] : null;
+
+    /// <summary>
+    /// Corrige l'ancien solde du mois (ex. décalage avec la banque) ; null revient au calcul automatique.
+    /// Le solde de fin du mois change d'autant, et les mois suivants en repartent.
+    /// </summary>
+    public void CorrigerAncienSolde(decimal? montant)
+    {
+        if (_mois.AncienSoldeCorrige == montant)
+            return;
+        _mois.AncienSoldeCorrige = montant;
+        ValeurModifiee();
+    }
+
+    /// <summary>Mois existants après celui-ci, vers lesquels une opération peut être reportée.</summary>
+    public IReadOnlyList<PeriodeMois> MoisSuivants =>
+        _compte.Mois.Where(m => m.Periode > _mois.Periode).Select(m => m.Periode).ToList();
+
+    /// <summary>
+    /// Reporte une opération dans un mois suivant (ex. prélèvement pas encore passé en novembre, basculé en décembre) :
+    /// elle quitte ce mois et arrive à la fin des opérations du mois choisi, non pointée.
+    /// </summary>
+    public void ReporterOperation(OperationViewModel operation, PeriodeMois cible)
+    {
+        ArgumentNullException.ThrowIfNull(operation);
+        if (cible <= _mois.Periode || _compte.Trouver(cible) is not { } mois)
+            throw new ArgumentException($"Le mois {cible} n'existe pas après {_mois.Periode}.", nameof(cible));
+        if (!Operations.Elements.Contains(operation))
+            return;
+
+        var modele = operation.Modele;
+        modele.Pointee = false;
+        modele.IdentifiantBanque = null;
+        modele.Trace = null;
+        mois.Operations.Add(modele);
+
+        Operations.Selection = operation;
+        Operations.SupprimerCommand.Execute(null);
+    }
 
     private void ValeurModifiee()
     {

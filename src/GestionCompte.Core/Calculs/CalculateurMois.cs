@@ -25,6 +25,12 @@ public sealed record ResultatMois(
     IReadOnlyList<LigneCalculee> Lignes,
     IReadOnlyList<EtatEnveloppe> Enveloppes)
 {
+    /// <summary>Ancien solde calculé (fin du mois précédent), même quand il a été corrigé à la main.</summary>
+    public decimal AncienSoldeCalcule { get; init; } = AncienSolde;
+
+    /// <summary>Vrai quand l'ancien solde a été saisi à la main.</summary>
+    public bool AncienSoldeEstCorrige { get; init; }
+
     /// <summary>Ancien solde + revenus (« Solde : » dans Excel).</summary>
     public decimal SoldeDepart => AncienSolde + TotalRevenus;
 
@@ -35,9 +41,13 @@ public sealed record ResultatMois(
 /// <summary>Calcule les soldes d'un mois, comme le faisaient les formules du fichier Excel.</summary>
 public static class CalculateurMois
 {
+    /// <param name="ancienSolde">Solde de fin du mois précédent ; remplacé par l'ancien solde corrigé du mois s'il y en a un.</param>
     public static ResultatMois Calculer(MoisBudget mois, decimal ancienSolde)
     {
         ArgumentNullException.ThrowIfNull(mois);
+
+        var ancienSoldeCalcule = ancienSolde;
+        ancienSolde = mois.AncienSoldeCorrige ?? ancienSolde;
 
         var lignes = new List<LigneCalculee>();
         var solde = ancienSolde;
@@ -63,7 +73,11 @@ public static class CalculateurMois
             lignes.Add(new LigneCalculee(TypeLigne.Operation, operation.Libelle, operation.Debit, operation.Credit, solde));
         }
 
-        return new ResultatMois(mois.Periode, ancienSolde, mois.Revenus.Sum(r => r.Montant), lignes, enveloppes);
+        return new ResultatMois(mois.Periode, ancienSolde, mois.Revenus.Sum(r => r.Montant), lignes, enveloppes)
+        {
+            AncienSoldeCalcule = ancienSoldeCalcule,
+            AncienSoldeEstCorrige = mois.AncienSoldeCorrige is not null,
+        };
     }
 
     private static EtatEnveloppe EtatDe(LigneEnveloppe enveloppe, IEnumerable<Operation> operations)

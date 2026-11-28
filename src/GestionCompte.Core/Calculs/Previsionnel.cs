@@ -84,7 +84,7 @@ public static class Previsionnel
                 resultat.Add(new MoisPrevision(
                     mois.Periode,
                     reel,
-                    solde,
+                    calcul.AncienSolde,
                     calcul.TotalRevenus + mois.Operations.Sum(o => o.Credit),
                     calcul.Enveloppes.Sum(e => e.Reste) + mois.Operations.Sum(o => o.Debit),
                     calcul.SoldeFinPrevisionnel,

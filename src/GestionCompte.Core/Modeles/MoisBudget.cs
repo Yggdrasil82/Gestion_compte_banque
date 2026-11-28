@@ -18,6 +18,12 @@ public sealed class MoisBudget
 
     /// <summary>Charges mensuelles et opérations saisies, dans l'ordre d'affichage.</summary>
     public List<Operation> Operations { get; } = new();
+
+    /// <summary>
+    /// Ancien solde saisi à la main pour recaler le mois sur la banque (depuis la 2.21), ou null pour le calcul automatique
+    /// (solde de fin du mois précédent).
+    /// </summary>
+    public decimal? AncienSoldeCorrige { get; set; }
 }
 
 public sealed class LigneRevenu

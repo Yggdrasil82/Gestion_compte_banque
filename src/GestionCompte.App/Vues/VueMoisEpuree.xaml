@@ -46,6 +46,10 @@
                                 Padding="0" Width="32" Height="30">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE74D;" />
                         </Button>
+                        <Button Click="ReporterOperation" ToolTip="Reporter l'opération sélectionnée dans un mois suivant (ex. pas encore passée)"
+                                Padding="0" Width="32" Height="30">
+                            <TextBlock Style="{StaticResource Icone}" Text="&#xE72A;" />
+                        </Button>
                         <Button Command="{Binding Operations.MonterCommand}" ToolTip="Monter" Padding="0" Width="32" Height="30">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE70E;" />
                         </Button>
@@ -306,8 +310,27 @@
                         <RowDefinition Height="24" />
                         <RowDefinition Height="24" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="Ancien solde" Style="{StaticResource Discret}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AncienSolde, Converter={StaticResource Euros}}" VerticalAlignment="Center" />
+                    <!-- Ancien solde : un clic permet de le corriger (décalage avec la banque) ou de revenir au calcul (2.21). -->
+                    <Border Grid.Row="0" Grid.ColumnSpan="2" Background="Transparent" Cursor="Hand"
+                            ToolTip="{Binding InfoAncienSolde}" MouseLeftButtonUp="ModifierAncienSolde">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding AncienSolde, Converter={StaticResource Euros}}" VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right" Text="✎ " Foreground="{DynamicResource Accent1}" VerticalAlignment="Center"
+                                       Visibility="{Binding AncienSoldeEstCorrige, Converter={StaticResource Visible}}" />
+                            <TextBlock VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Discret}">
+                                        <Setter Property="Text" Value="Ancien solde" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AncienSoldeEstCorrige}" Value="True">
+                                                <Setter Property="Text" Value="Ancien solde (corrigé)" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+                    </Border>
                     <TextBlock Grid.Row="1" Text="+ Revenus" Style="{StaticResource Discret}" VerticalAlignment="Center" />
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TotalRevenus, Converter={StaticResource Euros}}"
                                Foreground="{DynamicResource Positif}" VerticalAlignment="Center" />
