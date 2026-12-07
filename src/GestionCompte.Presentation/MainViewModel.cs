@@ -60,6 +60,9 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Module « Impôts » (masquable dans la configuration).</summary>
     public const int OngletImpots = 17;
 
+    /// <summary>Vérification du solde pointé avec un extrait de compte (2.23.0), ouverte depuis le mois ou après un import.</summary>
+    public const int OngletVerification = 18;
+
     private DepotSqlite _depot;
     private readonly RegistreComptes? _registre;
     private readonly IDialogues _dialogues;
@@ -170,6 +173,7 @@ public sealed partial class MainViewModel : ObservableObject
         // Modules affichés et leur ordre : propres à chaque compte.
         Apparence.ChoisirCompte(_registre?.Actif.Fichier ?? Path.GetFileName(depot.CheminFichier));
         Import = null;
+        FermerVerification();
         if (compte is null)
         {
             _compte = new CompteBancaire(ConfigurationParDefaut.Creer(_moisDuJour));
@@ -315,6 +319,7 @@ public sealed partial class MainViewModel : ObservableObject
         OngletManuel => "Aide (manuel)",
         OngletBourse => "Bourse",
         OngletImpots => "Impôts",
+        OngletVerification => "Vérification du solde",
         _ => "Autre",
     };
 
@@ -882,6 +887,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         _compte = restaure;
+        FermerVerification();
         _indexMois = _compte.Mois.Count - 1;
         Enregistrer();
         Reconstruire();
@@ -991,6 +997,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void Repartir(CompteBancaire compte)
     {
         Import = null;
+        FermerVerification();
         _compte = compte;
         _indexMois = -1;
         Enregistrer();
@@ -1114,6 +1121,7 @@ public sealed partial class MainViewModel : ObservableObject
         _compte.IdentifiantBanque ??= _compteReleve;
 
         var soldeBanque = Import?.SoldeBanque;
+        var dateSolde = Import?.DateSoldeBanque;
         var soldePointe = Import?.SoldePointeApres ?? 0m;
         var concernes = Import?.Lignes.Where(l => l.Importer && l.Modifiable).Select(l => l.Ligne.Periode).ToList() ?? new List<PeriodeMois>();
         Import = null;
@@ -1135,9 +1143,61 @@ public sealed partial class MainViewModel : ObservableObject
                     $"{resultat.RevenusRecus} revenu(s) reçu(s), {resultat.Nouvelles} nouvelle(s)";
         if (resultat.MoisCrees.Count > 0)
             texte += $", mois créé(s) : {string.Join(", ", resultat.MoisCrees.Select(m => m.Libelle))}";
-        if (soldeBanque is { } solde)
-            texte += $". Solde banque : {Montants.Formater(solde)} €, solde pointé : {Montants.Formater(soldePointe)} €";
+        if (soldeBanque is { } solde && dateSolde is { } date)
+        {
+            // Le relevé OFX donne le solde de la banque : vérification automatique, gardée dans l'historique.
+            var verification = NouvelleVerification(date);
+            var r = verification.VerifierReleve(solde, date);
+            texte += r.Concorde
+                ? $". Solde vérifié : {Montants.Formater(solde)} €, identique au solde pointé"
+                : $". Écart de {Montants.Formater(r.Ecart)} € avec le solde de la banque : voir « Vérification du solde »";
+            if (!r.Concorde)
+            {
+                Verification = verification;
+                OngletSelectionne = OngletVerification;
+            }
+        }
+        else if (soldeBanque is { } soldeSansDate)
+            texte += $". Solde banque : {Montants.Formater(soldeSansDate)} €, solde pointé : {Montants.Formater(soldePointe)} €";
         Statut = texte + ".";
+    }
+
+    /// <summary>Écran « Vérifier le solde » en cours, ou null.</summary>
+    [ObservableProperty] private VerificationSoldeViewModel? _verification;
+
+    private VerificationSoldeViewModel NouvelleVerification(DateOnly date) =>
+        new(_compte, Enregistrer, AllerAuMoisDeLaVerification, date);
+
+    /// <summary>Ouvre « Vérifier le solde » : date de la dernière opération importée (sinon aujourd'hui), solde à taper.</summary>
+    [RelayCommand]
+    private void VerifierSolde()
+    {
+        var date = _compte.DerniereOperationImportee ?? DateOnly.FromDateTime(_aujourdhui);
+        Verification = NouvelleVerification(date);
+        OngletSelectionne = OngletVerification;
+    }
+
+    [RelayCommand]
+    private void FermerVerificationEcran()
+    {
+        FermerVerification();
+        OngletSelectionne = OngletMois;
+    }
+
+    private void FermerVerification()
+    {
+        Verification = null;
+        if (OngletSelectionne == OngletVerification)
+            OngletSelectionne = OngletMois;
+    }
+
+    private void AllerAuMoisDeLaVerification(PeriodeMois periode)
+    {
+        var index = _compte.Mois.ToList().FindIndex(m => m.Periode == periode);
+        if (index < 0)
+            return;
+        AllerAuMois(index);
+        OngletSelectionne = OngletMois;
     }
 
     private void ImportAnnule()

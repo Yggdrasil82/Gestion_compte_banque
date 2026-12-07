@@ -132,6 +132,9 @@ public sealed partial class ImportViewModel : ObservableObject
 
     public bool ASoldeBanque => SoldeBanque is not null;
 
+    /// <summary>Date du solde donné par la banque (LEDGERBAL du relevé OFX), ou null.</summary>
+    public DateOnly? DateSoldeBanque => _plan.DateSolde;
+
     public string DateSolde { get; }
 
     /// <summary>Le solde de la banque date d'avant le premier mois : il est comparé au solde de départ de la configuration.</summary>

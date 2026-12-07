@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using GestionCompte.Core;
+using GestionCompte.Core.Calculs;
 using GestionCompte.Core.Modeles;
 using Microsoft.Data.Sqlite;
 
@@ -104,6 +105,17 @@ public sealed class DepotSqlite
             DerniereOperationImportee = LireDate(parametres.GetValueOrDefault("derniere_operation_importee")),
             DateDernierImport = LireDate(parametres.GetValueOrDefault("dernier_import_le")),
         };
+        if (parametres.GetValueOrDefault("verifications_solde") is { } verifications)
+        {
+            try
+            {
+                compte.VerificationsSolde.AddRange(JsonSerializer.Deserialize<List<VerificationSolde>>(verifications) ?? new());
+            }
+            catch (JsonException)
+            {
+                // Historique illisible : ignoré, il se reconstitue aux prochaines vérifications.
+            }
+        }
         var moisParId = new Dictionary<long, MoisBudget>();
 
         // Colonne absente avant le format 14.
@@ -262,6 +274,9 @@ public sealed class DepotSqlite
         if (compte.DateDernierImport is { } importLe)
             Executer(connexion, "INSERT INTO parametres (cle, valeur) VALUES ('dernier_import_le', $d)",
                 ("$d", importLe.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        if (compte.VerificationsSolde.Count > 0)
+            Executer(connexion, "INSERT INTO parametres (cle, valeur) VALUES ('verifications_solde', $v)",
+                ("$v", JsonSerializer.Serialize(compte.VerificationsSolde)));
 
         foreach (var (revenu, ordre) in configuration.Revenus.Select((r, i) => (r, i)))
             Executer(connexion, "INSERT INTO modele_revenu (ordre, nom, montant) VALUES ($o, $n, $m)",

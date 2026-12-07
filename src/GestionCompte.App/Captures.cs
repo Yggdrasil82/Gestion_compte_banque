@@ -5,7 +5,10 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using GestionCompte.Core;
 using GestionCompte.Core.Achats;
+using GestionCompte.Core.Calculs;
+using GestionCompte.Core.Modeles;
 using GestionCompte.Core.Lettres;
 using GestionCompte.Core.Documents;
 using GestionCompte.Core.Mail;
@@ -492,6 +495,21 @@ internal static class Captures
             vm.Remontees.RetirerCaptureCommand.Execute(null);
             vm.Remontees.Titre = "";
             vm.Remontees.Description = "";
+
+            // Vérification du solde (2.23.0) : une vérification d'octobre qui concorde, puis un écart expliqué par une opération non pointée.
+            var copieDemo = ConfigurationParDefaut.CreerDemo();
+            var finOctobre = new DateOnly(2026, 10, 31);
+            var dateExtrait = new DateOnly(2026, 11, 12);
+            var nonPointee = copieDemo.Trouver(new PeriodeMois(2026, 11))?.Operations.FirstOrDefault(o => !o.Pointee && o.Debit > 0);
+            vm.VerifierSoldeCommand.Execute(null);
+            vm.Verification!.SoldeSaisi = Montants.Formater(VerificateurSolde.SoldePointeA(copieDemo, finOctobre));
+            vm.Verification.DateSolde = finOctobre.ToDateTime(TimeOnly.MinValue);
+            vm.Verification.VerifierCommand.Execute(null);
+            vm.Verification.SoldeSaisi = Montants.Formater(VerificateurSolde.SoldePointeA(copieDemo, dateExtrait) - (nonPointee?.Debit ?? 12.34m));
+            vm.Verification.DateSolde = dateExtrait.ToDateTime(TimeOnly.MinValue);
+            vm.Verification.VerifierCommand.Execute(null);
+            await Capturer(("57-verification-solde-ocean", Ambiance.Ocean, false, MainViewModel.OngletVerification, false));
+            await Capturer(("58-verification-solde-nuit-sombre", Ambiance.Nuit, true, MainViewModel.OngletVerification, false));
 
             // Barre de gauche réduite aux icônes, thème Outils ouvert.
             vm.Apparence.BasculerBarreCommand.Execute(null);

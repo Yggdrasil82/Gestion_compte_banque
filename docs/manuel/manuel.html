@@ -114,7 +114,7 @@ th { color: var(--doux); font-weight: normal; font-size: 8.5pt; text-transform: 
   <figure><img src="images/1-mois-ocean.png" alt="Onglet Mois"><figcaption>Novembre 2026, thème Océan.</figcaption></figure>
   <ul>
     <li>L'application s'ouvre sur le mois en cours (ou le dernier mois créé avant lui).</li>
-    <li><b>En haut</b> : flèches et liste pour changer de mois, « Aujourd'hui » pour revenir au mois en cours, « Relevé » pour importer, « Appliquer la configuration » pour reprendre les montants de Configuration (les montants qui changeraient sont listés : décochez ceux à garder), « Excel » pour exporter, et « Créer » pour le mois suivant.</li>
+    <li><b>En haut</b> : flèches et liste pour changer de mois, « Aujourd'hui » pour revenir au mois en cours, « Relevé » pour importer, « Vérifier le solde » pour comparer le solde pointé à un extrait de compte, « Appliquer la configuration » pour reprendre les montants de Configuration (les montants qui changeraient sont listés : décochez ceux à garder), « Excel » pour exporter, et « Créer » pour le mois suivant.</li>
     <li><b>Les quatre chiffres</b> : solde de fin de mois, revenus, dépenses prévues, épargne cumulée.</li>
     <li><b>Revenus du mois</b> : cochez « Reçu » quand l'argent est arrivé.</li>
     <li><b>Enveloppes</b> : budget, déjà dépensé et reste (courses, carburant…). Le reste est réservé dans le solde.</li>
@@ -160,6 +160,14 @@ th { color: var(--doux); font-weight: normal; font-size: 8.5pt; text-transform: 
     <li>Le cadre de droite compare le solde de la banque et le solde pointé : « Les soldes concordent » quand tout est juste. Un relevé QIF ne donne pas le solde de la banque : ce cadre n'apparaît pas.</li>
     <li>La date d'achat écrite dans le libellé (« CARTE 09/10 BOULANGERIE ») est retirée, pour que le libellé reste le même d'un mois à l'autre.</li>
     <li>Rien n'est modifié avant « Valider l'import ». Les mois manquants sont créés après confirmation.</li>
+  </ul>
+  <h3>Vérifier le solde</h3>
+  <p>« Vérifier le solde » (onglet Mois ou barre de gauche) compare le solde d'un extrait de compte au <b>solde pointé</b> de l'application : solde de départ, revenus reçus et opérations cochées « Pointé » jusqu'à la date de l'extrait. Une opération importée compte selon sa date sur le relevé, même rangée dans le mois suivant.</p>
+  <ul>
+    <li><b>Relevé OFX</b> : il donne le solde de la banque, la vérification se fait toute seule à l'import. En cas d'écart, l'écran « Vérification du solde » s'ouvre.</li>
+    <li><b>Relevé QIF</b> (ou extrait papier) : tapez le solde et la date de l'extrait, puis « Vérifier ».</li>
+    <li>En cas d'écart, les <b>causes probables</b> sont listées, celles qui expliquent l'écart à elles seules en premier : opération non pointée du même montant, opération pointée deux fois, montant changé après l'import, débit saisi en crédit, deux ou trois opérations non pointées dont la somme fait l'écart, chiffres inversés (écart multiple de 9). « Voir le mois » ouvre le mois concerné.</li>
+    <li>Chaque vérification est gardée dans l'<b>historique</b> : un écart qui apparaît d'une vérification à l'autre vient d'une opération de cette période.</li>
   </ul>
 </section>
 

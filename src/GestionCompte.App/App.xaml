@@ -699,6 +699,9 @@
         <DataTemplate DataType="{x:Type vm:RemonteesViewModel}">
             <vues:VueRemontees />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VerificationSoldeViewModel}">
+            <vues:VueVerificationSolde />
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ManuelViewModel}">
             <vues:VueManuel />

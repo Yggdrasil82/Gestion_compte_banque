@@ -181,6 +181,12 @@
                                Foreground="{DynamicResource BarreTexte}"
                                ToolTip="Téléchargez le prochain relevé sur le site de la banque à partir de cette date"
                                Visibility="{Binding AvecDernierImport, Converter={StaticResource Visible}}" />
+                    <Button Style="{StaticResource BoutonBarre}" Command="{Binding VerifierSoldeCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icone}" Text="&#xE9D2;" Margin="0,0,10,0" />
+                            <TextBlock Text="Vérifier le solde…" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource BoutonBarre}" Command="{Binding SauvegarderCopieCommand}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE74E;" Margin="0,0,10,0" />
@@ -264,6 +270,13 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Style="{StaticResource Icone}" Text="&#xE8B5;" Margin="0,0,8,0" />
                                         <TextBlock Text="Relevé" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource BoutonEntete}" Command="{Binding VerifierSoldeCommand}"
+                                        ToolTip="Comparer le solde d'un extrait de compte au solde pointé et trouver la cause d'un écart">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icone}" Text="&#xE9D2;" Margin="0,0,8,0" />
+                                        <TextBlock Text="Vérifier le solde" />
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource BoutonEntete}" Command="{Binding AppliquerConfigurationCommand}"
@@ -375,6 +388,8 @@
                 <!-- Aperçu d'un import de relevé -->
                 <ContentControl Content="{Binding Import}"
                                 Visibility="{Binding OngletSelectionne, Converter={StaticResource VisibleSiEgal}, ConverterParameter=4}" />
+                <ContentControl Content="{Binding Verification}"
+                                Visibility="{Binding OngletSelectionne, Converter={StaticResource VisibleSiEgal}, ConverterParameter=18}" />
             </Grid>
         </DockPanel>
     </Grid>

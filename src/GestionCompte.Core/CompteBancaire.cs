@@ -32,6 +32,9 @@ public sealed class CompteBancaire
     /// <summary>Jour du dernier import de relevé, ou null.</summary>
     public DateOnly? DateDernierImport { get; set; }
 
+    /// <summary>Vérifications du solde pointé avec les extraits de compte (depuis la 2.23), la plus récente en dernier.</summary>
+    public List<VerificationSolde> VerificationsSolde { get; } = new();
+
     /// <summary>
     /// Dernier mois contenant une opération importée : repère pour les imports faits avant que la date ne soit retenue.
     /// </summary>
