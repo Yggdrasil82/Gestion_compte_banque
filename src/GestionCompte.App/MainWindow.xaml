@@ -154,21 +154,10 @@
                                  Tag="&#xE897;" Background="{DynamicResource Accent4}"
                                  ToolTip="Manuel d'utilisation, avec une recherche"
                                  IsChecked="{Binding OngletSelectionne, Converter={StaticResource Egal}, ConverterParameter=14}" />
-                    <RadioButton Style="{StaticResource Navigation}" GroupName="Navigation" Content="{Binding Suggestions.TitreNavigation}"
-                                 Tag="&#xE8F2;" Background="{DynamicResource Accent2}"
-                                 ToolTip="Suggestions envoyées par les utilisateurs (formulaire Google)"
-                                 Visibility="{Binding Suggestions.OngletDisponible, Converter={StaticResource Visible}}"
+                    <RadioButton Style="{StaticResource Navigation}" GroupName="Navigation" Content="{Binding Remontees.TitreNavigation}"
+                                 Tag="&#xE8BD;" Background="{DynamicResource Accent2}"
+                                 ToolTip="Signaler un bug ou proposer une amélioration, avec une capture d'écran, et suivre les réponses"
                                  IsChecked="{Binding OngletSelectionne, Converter={StaticResource Egal}, ConverterParameter=16}" />
-                    <StackPanel Visibility="{Binding Apparence.BarreReduite, Converter={StaticResource MasqueSiVrai}}">
-                        <Button Style="{StaticResource BoutonBarre}" Command="{Binding Suggestions.SuggererCommand}" Margin="0,4,0,0"
-                                ToolTip="Proposer une amélioration de l'application (formulaire en ligne, sans compte)"
-                                Visibility="{Binding Suggestions.FormulaireDisponible, Converter={StaticResource Visible}}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icone}" Text="&#xE82F;" Margin="0,0,8,0" />
-                                <TextBlock Text="Suggérer une amélioration" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Bottom" Visibility="{Binding Apparence.BarreReduite, Converter={StaticResource MasqueSiVrai}}">
@@ -367,8 +356,8 @@
                 <ContentControl Content="{Binding Impots}"
                                 Visibility="{Binding OngletSelectionne, Converter={StaticResource VisibleSiEgal}, ConverterParameter=17}" />
 
-                <!-- Suggestions reçues -->
-                <ContentControl Content="{Binding Suggestions}"
+                <!-- Remontées : bugs et améliorations -->
+                <ContentControl Content="{Binding Remontees}"
                                 Visibility="{Binding OngletSelectionne, Converter={StaticResource VisibleSiEgal}, ConverterParameter=16}" />
 
                 <!-- Écran Configuration -->

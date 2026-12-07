@@ -54,8 +54,8 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Module « Bourse » (masquable dans la configuration).</summary>
     public const int OngletBourse = 15;
 
-    /// <summary>Suggestions reçues (seulement quand le lien des réponses est réglé).</summary>
-    public const int OngletSuggestions = 16;
+    /// <summary>Remontées : bugs et améliorations (2.22.0, remplace les suggestions du formulaire Google).</summary>
+    public const int OngletRemontees = 16;
 
     /// <summary>Module « Impôts » (masquable dans la configuration).</summary>
     public const int OngletImpots = 17;
@@ -122,7 +122,7 @@ public sealed partial class MainViewModel : ObservableObject
         // Mises à jour : seulement depuis l'exe publié (pas pendant les tests).
         var exe = Environment.ProcessPath;
         var version = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 0, 0);
-        Suggestions = new SuggestionsViewModel(Apparence, dialogues, version.ToString(3));
+        Remontees = new RemonteesViewModel(Apparence, dialogues, version.ToString(3));
         MisesAJour = new MisesAJourViewModel(new ServiceMisesAJour(), dialogues, version,
             exe is not null && string.Equals(Path.GetFileName(exe), ServiceMisesAJour.NomExe, StringComparison.OrdinalIgnoreCase) ? exe : null);
         Assistant = new AssistantViewModel(IA, () => _compte is null ? ""
@@ -288,6 +288,36 @@ public sealed partial class MainViewModel : ObservableObject
         _ => null,
     };
 
+    /// <summary>Avant d'ouvrir les Remontées : l'écran quitté est photographié (capture proposée).</summary>
+    partial void OnOngletSelectionneChanging(int oldValue, int newValue)
+    {
+        if (newValue == OngletRemontees && oldValue != OngletRemontees)
+            Remontees.NoterEcranQuitte(NomOnglet(oldValue), _dialogues.CapturerFenetre());
+    }
+
+    /// <summary>Nom de l'écran (liste des écrans des remontées).</summary>
+    public static string NomOnglet(int onglet) => onglet switch
+    {
+        OngletMois => "Mois",
+        OngletPrevisionnel => "Prévisionnel",
+        OngletAide => "Aide au budget",
+        OngletConfiguration => "Configuration",
+        OngletImport => "Import d'un relevé",
+        OngletEnsemble => "Vue d'ensemble",
+        OngletCredits => "Crédits",
+        OngletBilan => "Bilan",
+        OngletDocuments => "Documents",
+        OngletMail => "Mail",
+        OngletAchats => "Achats",
+        OngletLettres => "Lettres",
+        OngletAssistant => "Assistant",
+        OngletPrets => "Prêts",
+        OngletManuel => "Aide (manuel)",
+        OngletBourse => "Bourse",
+        OngletImpots => "Impôts",
+        _ => "Autre",
+    };
+
     partial void OnOngletSelectionneChanged(int value)
     {
         // Le thème du module affiché s'ouvre (et referme les autres).
@@ -297,8 +327,8 @@ public sealed partial class MainViewModel : ObservableObject
             Ensemble = CalculerEnsemble();
         else if (value == OngletAssistant)
             Assistant.ActualiserResume();
-        else if (value == OngletSuggestions)
-            Suggestions.MarquerVues();
+        else if (value == OngletRemontees)
+            Remontees.MarquerVues();
         else if (value == OngletImpots)
             Impots.Actualiser();
         else if (value == OngletBourse)
@@ -475,7 +505,7 @@ public sealed partial class MainViewModel : ObservableObject
     public MisesAJourViewModel MisesAJour { get; }
 
     /// <summary>« Suggérer une amélioration » et suggestions reçues.</summary>
-    public SuggestionsViewModel Suggestions { get; }
+    public RemonteesViewModel Remontees { get; }
 
     /// <summary>Manuel d'utilisation (rubrique « Aide »), lu à la première ouverture.</summary>
     public ManuelViewModel ManuelUtilisation => _manuel ??= new ManuelViewModel(Manuel.Charger());
@@ -1134,7 +1164,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         Configuration = new ConfigurationViewModel(_compte.Configuration, premierMoisModifiable: AucunMois, ConfigurationModifiee, _moisDuJour,
                 AutresComptes())
-            { Apparence = Apparence, Google = Google, IA = IA, MisesAJour = MisesAJour, DonneesDrive = DonneesDrive, Suggestions = Suggestions };
+            { Apparence = Apparence, Google = Google, IA = IA, MisesAJour = MisesAJour, DonneesDrive = DonneesDrive };
         ReconstruirePrevisionnel();
         AfficherMoisCourant();
         OnPropertyChanged(nameof(TexteDernierImport));

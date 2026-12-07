@@ -113,6 +113,20 @@ public interface IDialogues
 
     /// <summary>Demande un texte (ex. nouveau nom d'un compte) ; null si l'utilisateur annule.</summary>
     string? DemanderNom(string titre, string message, string valeur) => null;
+
+    // ---- Remontées ----
+
+    /// <summary>Image (PNG) de la fenêtre principale telle qu'elle est affichée ; null si impossible.</summary>
+    byte[]? CapturerFenetre() => null;
+
+    /// <summary>Image du presse-papiers (PNG) ; null s'il n'y en a pas.</summary>
+    byte[]? ImagePressePapiers() => null;
+
+    /// <summary>Demande une image à joindre ; null si annulé.</summary>
+    string? ChoisirImage() => null;
+
+    /// <summary>Capture prête à envoyer : zones noircies, JPEG réduit (220 Ko au plus).</summary>
+    byte[] PreparerCapture(byte[] image, IReadOnlyList<ZoneMasquee> zones) => image;
 }
 
 public sealed record AchatPrevu(Core.Modeles.PeriodeMois Periode, string Libelle, decimal Montant);

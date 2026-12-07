@@ -70,6 +70,7 @@ th { color: var(--doux); font-weight: normal; font-size: 8.5pt; text-transform: 
     <li>Compte Google et IA gratuites</li>
     <li>Données dans Google Drive</li>
     <li>Sauvegarde et confidentialité</li>
+    <li>Remontées : bugs et améliorations</li>
     <li>Aide</li>
   </ol>
 
@@ -99,7 +100,7 @@ th { color: var(--doux); font-weight: normal; font-size: 8.5pt; text-transform: 
   <table>
     <tr><th style="width:28%">Zone</th><th>Rôle</th></tr>
     <tr><td><b>Compte</b></td><td>Choisit le compte affiché (compte principal, compte joint, livret…). « Nouveau » crée un compte ; le crayon le renomme ; la corbeille le supprime. Chaque compte a son propre fichier et sa propre configuration, qu'on peut copier depuis un autre compte.</td></tr>
-    <tr><td><b>Onglets</b></td><td>Rangés en trois thèmes : <b>Budget</b> (Mois, Prévisionnel, Aide au budget, Bilan), <b>Finances</b> (Crédits, Prêts, Bourse, Impôts) et <b>Outils</b> (Documents, Mail, Achats, Lettres, Assistant). Un clic sur le titre d'un thème l'ouvre et referme les autres ; le thème de l'écran affiché s'ouvre tout seul, et le choix est retenu. Vue d'ensemble, Configuration et Aide (ce manuel) restent toujours visibles. Chaque compte a ses modules : masquez ceux qui ne servent pas et rangez-les avec les flèches ↑ ↓ dans Configuration › Modules. « Suggérer une amélioration » ouvre un court formulaire en ligne, sans compte à créer.</td></tr>
+    <tr><td><b>Onglets</b></td><td>Rangés en trois thèmes : <b>Budget</b> (Mois, Prévisionnel, Aide au budget, Bilan), <b>Finances</b> (Crédits, Prêts, Bourse, Impôts) et <b>Outils</b> (Documents, Mail, Achats, Lettres, Assistant). Un clic sur le titre d'un thème l'ouvre et referme les autres ; le thème de l'écran affiché s'ouvre tout seul, et le choix est retenu. Vue d'ensemble, Configuration, Aide (ce manuel) et Remontées restent toujours visibles. Chaque compte a ses modules : masquez ceux qui ne servent pas et rangez-les avec les flèches ↑ ↓ dans Configuration › Modules.</td></tr>
     <tr><td><b>☰ (en haut)</b></td><td>Réduit la barre aux seules icônes pour agrandir l'écran ; le nom de chaque module s'affiche au survol. Un nouveau clic remet la barre en entier.</td></tr>
     <tr><td><b>Apparence</b></td><td>Thème de couleurs (Océan, Pastel, Nuit…) et case « Mode sombre ».</td></tr>
     <tr><td><b>Données</b></td><td>Importer un relevé, Enregistrer une copie (du compte ouvert), Sauvegarder tout, Restaurer une sauvegarde, Restaurer tout, Ouvrir le dossier des données, Réinitialiser (effacer les mois ou tout effacer).</td></tr>
@@ -406,7 +407,6 @@ th { color: var(--doux); font-weight: normal; font-size: 8.5pt; text-transform: 
     <tr><td><b>Enveloppes</b></td><td>Budgets de dépenses (courses, carburant) et leur catégorie.</td></tr>
     <tr><td><b>Règles de classement</b></td><td>Mot-clé du libellé → enveloppe, utilisé à l'import des relevés.</td></tr>
     <tr><td><b>Modules</b></td><td>Afficher ou masquer Bilan, Documents, Mail, Achats, Lettres, Assistant, Crédits, Prêts et Bourse, et changer leur ordre dans la barre de gauche avec les flèches ↑ ↓. Réglage propre au compte ouvert : un nouveau compte reprend celui du compte ouvert au moment de sa création. Vos données restent conservées même si un module est masqué. La case du canard règle l'animation d'ouverture. « Affichage du mois » choisit la vue normale ou épurée de l'écran du mois.</td></tr>
-    <tr><td><b>Suggestions</b></td><td>« Suggérer une amélioration » ouvre le formulaire en ligne (la version de l'application est déjà remplie). Le lien des réponses ne concerne que l'auteur de l'application : il affiche l'onglet « Suggestions » avec les suggestions reçues, lues à chaque ouverture.</td></tr>
     <tr><td><b>Compte Google</b></td><td>État « Connecté : adresse » ou « Non connecté », boutons Connecter, Reconnecter et Déconnecter. Pendant la connexion, la carte affiche l'étape en cours.</td></tr>
     <tr><td><b>Stockage des données</b></td><td>Sur ce PC, ou dans Google Drive, chiffrées : voir le chapitre 20.</td></tr>
     <tr><td><b>Intelligence artificielle</b></td><td>Case pour couper tout envoi aux IA, et clés Gemini, Groq et Mistral. Dans chaque module (Achats, Lettres, Assistant, Crédits), les cases « IA utilisées » choisissent les IA de ce module.</td></tr>
@@ -476,7 +476,18 @@ th { color: var(--doux); font-weight: normal; font-size: 8.5pt; text-transform: 
     <li>Il n'existe aucun serveur Mon Budget : rien n'est envoyé au développeur. Seul ce que vous demandez part vers Google ou les IA, comme décrit dans chaque onglet. Les règles complètes sont sur la page « Règles de confidentialité » du dépôt GitHub (docs/confidentialite.md).</li>
   </ul>
 
-  <h2 style="margin-top:8mm">22. Aide</h2>
+  <h2 style="margin-top:8mm">22. Remontées : bugs et améliorations</h2>
+  <p>L'onglet <b>Remontées</b> (en bas de la barre de gauche) sert à signaler un problème ou à proposer une idée, puis à suivre la réponse. Le nombre entre parenthèses compte les remontées nouvelles ou modifiées depuis votre dernière visite.</p>
+  <table>
+    <tr><th style="width:28%">Zone</th><th>Rôle</th></tr>
+    <tr><td><b>Nouvelle remontée</b></td><td>Choisissez « Bug » ou « Amélioration », l'écran concerné (celui que vous venez de quitter est proposé), votre nom (retenu sur ce PC), un titre et une description.</td></tr>
+    <tr><td><b>Capture d'écran</b></td><td>Facultative. « 📸 Capturer l'écran… » reprend l'écran que vous venez de quitter ; « 📋 Coller » (ou Ctrl+V) prend l'image du presse-papiers (Windows + Maj + S pour capturer une partie de l'écran) ; « 📁 Fichier… » joint une image. Tracez ensuite des rectangles à la souris sur les montants, noms ou numéros de compte : ils sont noircis avant l'envoi (clic droit sur un rectangle pour le retirer). Seule l'image noircie est envoyée.</td></tr>
+    <tr><td><b>Remontées</b></td><td>Liste de toutes les remontées, filtrées (Ouvertes, Toutes, Bugs, Améliorations, Faites), avec leur statut : Reçue, En cours, Faite ou Pas retenue. Elle est relue à l'ouverture, toutes les 10 minutes et avec « Actualiser ».</td></tr>
+    <tr><td><b>Remontée choisie</b></td><td>Description et capture (cliquez dessus pour la voir en grand), réponse à écrire, boutons En cours, Faite, Pas retenue, Rouvrir, Modifier et Supprimer.</td></tr>
+  </table>
+  <p>Les remontées sont enregistrées dans un dépôt GitHub privé : seules les personnes qui ont accès aux remontées les voient. Il faut une connexion à Internet.</p>
+
+  <h2 style="margin-top:8mm">23. Aide</h2>
   <p>Ce manuel est aussi dans l'application : onglet <b>Aide</b>, en bas de la barre de gauche. Choisissez un chapitre dans la liste, ou tapez un mot dans « Rechercher » (sans vous soucier des accents) : seuls les chapitres qui le contiennent restent, et le mot est surligné.</p>
 </section>
 

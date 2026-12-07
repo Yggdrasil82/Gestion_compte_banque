@@ -13,7 +13,7 @@ using Microsoft.Win32;
 namespace GestionCompte.App;
 
 /// <summary>Fenêtres de dialogue Windows standard.</summary>
-public sealed class Dialogues : IDialogues
+public sealed partial class Dialogues : IDialogues
 {
     private const string Titre = "Gestion Compte";
     private const string FiltreFichiers = "Données Gestion Compte (*.db)|*.db|Tous les fichiers (*.*)|*.*";

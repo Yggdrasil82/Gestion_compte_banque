@@ -696,8 +696,8 @@
             <vues:VueImpots />
         </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:SuggestionsViewModel}">
-            <vues:VueSuggestions />
+        <DataTemplate DataType="{x:Type vm:RemonteesViewModel}">
+            <vues:VueRemontees />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ManuelViewModel}">

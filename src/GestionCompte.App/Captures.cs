@@ -465,15 +465,33 @@ internal static class Captures
             await Capturer(("44-configuration-modules-ocean", Ambiance.Ocean, false, MainViewModel.OngletConfiguration, false));
             vm.Apparence.Reinitialiser();
 
-            // Suggestions reçues (exemples inventés) : onglet visible seulement chez l'auteur de l'application.
-            vm.Apparence.LienReponsesSuggestions = "https://docs.google.com/spreadsheets/d/e/EXEMPLE/pub?output=csv";
-            vm.Apparence.SuggestionsVuesJusquA = new DateTime(2026, 11, 10);
-            vm.Suggestions.AfficherReponses(
-                "Horodateur,Votre suggestion,Version\n" +
-                "14/11/2026 20:12:45,\"Pouvoir joindre une photo du ticket de caisse à une opération du mois.\",2.11.0\n" +
-                "12/11/2026 08:03:10,Un graphique des dépenses par catégorie sur l'année dans le Bilan.,2.11.0\n" +
-                "03/11/2026 18:47:00,\"Rappel par mail la veille d'un prélèvement important, avec le montant.\",2.10.0\n");
-            await Capturer(("45-suggestions-ocean", Ambiance.Ocean, false, MainViewModel.OngletSuggestions, false));
+            // Remontées (exemples inventés) : formulaire avec une capture aux montants noircis, liste et réponse.
+            var le = new DateTime(2026, 11, 14, 20, 12, 0);
+            vm.Apparence.RemonteesVuesJusquA = new DateTime(2026, 11, 13);
+            vm.Remontees.Afficher(new[]
+            {
+                new Remontee(12, "Bug", "Mois", "Le solde prévu ne se met pas à jour après un report", "J'ai reporté une opération au mois suivant : le solde de fin de mois reste l'ancien tant que je ne change pas de mois.",
+                    "Romain", "2.21.0", le, le, "encours", 0, "Reproduit, correction prévue dans la prochaine version.", "Claude"),
+                new Remontee(11, "Amélioration", "Bilan", "Graphique des dépenses par catégorie sur l'année", "Un graphique en barres par catégorie, mois par mois, dans le Bilan.",
+                    "Julie", "2.21.0", le.AddDays(-2), le.AddDays(-2), "recue", 0, "", ""),
+                new Remontee(9, "Amélioration", "Documents", "Rappel la veille d'une échéance de document", "Une notification la veille de l'échéance d'un contrat.",
+                    "Julie", "2.20.2", le.AddDays(-9), le.AddDays(-5), "faite", 0, "Fait dans la 2.21.0.", "Romain"),
+            });
+            vm.Remontees.Filtre = "Toutes";
+            vm.Remontees.Selection = vm.Remontees.Liste[0];
+            vm.Remontees.EstBug = false;
+            vm.Remontees.Ecran = "Prévisionnel";
+            vm.Remontees.Auteur = "Julie";
+            vm.Remontees.Titre = "Pouvoir figer un mois du prévisionnel";
+            vm.Remontees.Description = "Une fois le mois passé, garder les montants prévus tels qu'ils étaient pour comparer avec le réel.";
+            vm.Remontees.DefinirCapture(ImageExempleRemontee());
+            vm.Remontees.Zones.Add(new ZoneMasquee(0.62, 0.30, 0.30, 0.10));
+            vm.Remontees.Zones.Add(new ZoneMasquee(0.62, 0.55, 0.30, 0.10));
+            await Capturer(("55-remontees-ocean", Ambiance.Ocean, false, MainViewModel.OngletRemontees, false));
+            await Capturer(("56-remontees-nuit-sombre", Ambiance.Nuit, true, MainViewModel.OngletRemontees, false));
+            vm.Remontees.RetirerCaptureCommand.Execute(null);
+            vm.Remontees.Titre = "";
+            vm.Remontees.Description = "";
 
             // Barre de gauche réduite aux icônes, thème Outils ouvert.
             vm.Apparence.BasculerBarreCommand.Execute(null);
@@ -500,6 +518,35 @@ internal static class Captures
     }
 
     /// <summary>Capture le contenu d'une fenêtre (jamais affichée), à sa largeur et à la hauteur de son contenu.</summary>
+    /// <summary>Fausse capture d'écran (remontées) : lignes et montants inventés.</summary>
+    private static byte[] ImageExempleRemontee()
+    {
+        var dessin = new DrawingVisual();
+        using (var c = dessin.RenderOpen())
+        {
+            c.DrawRectangle(new SolidColorBrush(Color.FromRgb(243, 246, 251)), null, new Rect(0, 0, 800, 450));
+            c.DrawRectangle(new SolidColorBrush(Color.FromRgb(30, 136, 229)), null, new Rect(0, 0, 800, 60));
+            var police = new Typeface("Segoe UI");
+            var lignes = new[] { "Loyer", "Électricité", "Courses", "Assurance auto" };
+            for (var i = 0; i < lignes.Length; i++)
+            {
+                var y = 110 + i * 80;
+                c.DrawRoundedRectangle(Brushes.White, new Pen(new SolidColorBrush(Color.FromRgb(227, 232, 240)), 1), new Rect(30, y, 740, 60), 8, 8);
+                c.DrawText(new FormattedText(lignes[i], System.Globalization.CultureInfo.GetCultureInfo("fr-FR"), FlowDirection.LeftToRight,
+                    police, 22, Brushes.Black, 1), new Point(50, y + 15));
+                c.DrawText(new FormattedText($"{(i + 3) * 137},00 €", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"), FlowDirection.LeftToRight,
+                    police, 22, Brushes.Black, 1), new Point(560, y + 15));
+            }
+        }
+        var rendu = new RenderTargetBitmap(800, 450, 96, 96, PixelFormats.Pbgra32);
+        rendu.Render(dessin);
+        var encodeur = new PngBitmapEncoder();
+        encodeur.Frames.Add(BitmapFrame.Create(rendu));
+        using var flux = new MemoryStream();
+        encodeur.Save(flux);
+        return flux.ToArray();
+    }
+
     private static async Task CapturerFenetre(Window fenetre, string chemin)
     {
         var contenu = (FrameworkElement)fenetre.Content;

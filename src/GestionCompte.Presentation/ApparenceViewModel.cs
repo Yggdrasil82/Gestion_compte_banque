@@ -100,11 +100,11 @@ public sealed class PreferencesAffichage
     /// </summary>
     public Dictionary<string, ModulesCompte> ModulesParCompte { get; set; } = new();
 
-    /// <summary>Lien CSV de la feuille des réponses au formulaire de suggestions (seulement chez l'auteur de l'application).</summary>
-    public string? LienReponsesSuggestions { get; set; }
+    /// <summary>Nom de l'auteur des remontées envoyées depuis ce PC.</summary>
+    public string? AuteurRemontees { get; set; }
 
-    /// <summary>Date de la dernière suggestion déjà vue (les suivantes sont signalées comme nouvelles).</summary>
-    public DateTime? SuggestionsVuesJusquA { get; set; }
+    /// <summary>Dernière ouverture de l'onglet Remontées (les remontées créées ou modifiées après sont signalées).</summary>
+    public DateTime? RemonteesVuesJusquA { get; set; }
 
     /// <summary>Cartes de la Configuration réduites (titre seul), par nom de carte.</summary>
     public List<string> CartesReduites { get; set; } = new();
@@ -546,24 +546,24 @@ public sealed partial class ApparenceViewModel : ObservableObject
         }
     }
 
-    /// <summary>Lien CSV des réponses au formulaire de suggestions ; vide = pas d'onglet Suggestions.</summary>
-    public string LienReponsesSuggestions
+    /// <summary>Nom de l'auteur des remontées (par défaut, la session Windows).</summary>
+    public string AuteurRemontees
     {
-        get => _preferences.LienReponsesSuggestions ?? "";
+        get => string.IsNullOrWhiteSpace(_preferences.AuteurRemontees) ? Environment.UserName : _preferences.AuteurRemontees;
         set
         {
-            var lien = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-            if (SetProperty(_preferences.LienReponsesSuggestions, lien, _preferences, (p, v) => p.LienReponsesSuggestions = v))
+            var nom = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            if (SetProperty(_preferences.AuteurRemontees, nom, _preferences, (p, v) => p.AuteurRemontees = v))
                 Enregistrer();
         }
     }
 
-    public DateTime? SuggestionsVuesJusquA
+    public DateTime? RemonteesVuesJusquA
     {
-        get => _preferences.SuggestionsVuesJusquA;
+        get => _preferences.RemonteesVuesJusquA;
         set
         {
-            if (SetProperty(_preferences.SuggestionsVuesJusquA, value, _preferences, (p, v) => p.SuggestionsVuesJusquA = v))
+            if (SetProperty(_preferences.RemonteesVuesJusquA, value, _preferences, (p, v) => p.RemonteesVuesJusquA = v))
                 Enregistrer();
         }
     }

@@ -1,0 +1,250 @@
+<UserControl x:Class="GestionCompte.App.Vues.VueRemontees"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:GestionCompte.Presentation;assembly=GestionCompte.Presentation"
+             xmlns:local="clr-namespace:GestionCompte.App.Vues">
+    <UserControl.Resources>
+        <local:ImageOctetsConvertisseur x:Key="ImageOctets" />
+        <Style x:Key="PetitBouton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="Pastille" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Bandeau -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Entete}" CornerRadius="14" Padding="16,12" Margin="6,6,6,4">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonEntete}" Command="{Binding ActualiserCommand}" Margin="0"
+                        VerticalAlignment="Center" ToolTip="Relire les remontées (aussi fait toutes les 10 minutes)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE72C;" Margin="0,0,8,0" />
+                        <TextBlock Text="Actualiser" />
+                    </StackPanel>
+                </Button>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Icone}" Text="&#xE8BD;" Foreground="{DynamicResource EnteteTexte}" FontSize="18" Margin="0,0,10,0" />
+                    <TextBlock Text="Remontées : bugs et améliorations" Foreground="{DynamicResource EnteteTexte}" FontSize="16" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,18,0" />
+                    <TextBlock Text="{Binding Etat}" Foreground="{DynamicResource EnteteTexte}" Opacity="0.85" FontSize="12"
+                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Carte}" Visibility="{Binding Indisponible, Converter={StaticResource Visible}}">
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Negatif}" FontWeight="SemiBold"
+                       Text="Cette version ne peut pas envoyer ni lire de remontée : le jeton GitHub des remontées n'a pas été intégré à la compilation (secret JETON_REMONTEES)." />
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" />
+                <ColumnDefinition Width="6*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Nouvelle remontée -->
+            <Border Style="{StaticResource Carte}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Style="{StaticResource PuceTitre}" Background="{DynamicResource Accent3}" />
+                            <TextBlock Text="Nouvelle remontée" Style="{StaticResource TitreCarte}" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <RadioButton Content="🐞 Bug" IsChecked="{Binding EstBug}" GroupName="TypeRemontee" Margin="0,0,18,0"
+                                         Foreground="{DynamicResource Texte}" FontSize="14" />
+                            <RadioButton Content="💡 Amélioration" IsChecked="{Binding EstAmelioration}" GroupName="TypeRemontee"
+                                         Foreground="{DynamicResource Texte}" FontSize="14" />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Écran" Style="{StaticResource Discret}" Margin="0,0,0,2" />
+                                <ComboBox ItemsSource="{x:Static vm:RemonteesViewModel.Ecrans}" SelectedItem="{Binding Ecran}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Votre nom" Style="{StaticResource Discret}" Margin="0,0,0,2" />
+                                <TextBox Text="{Binding Auteur, UpdateSourceTrigger=LostFocus}" Height="28" VerticalContentAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Titre" Style="{StaticResource Discret}" Margin="0,0,0,2" />
+                        <TextBox Text="{Binding Titre, UpdateSourceTrigger=PropertyChanged}" Height="28" VerticalContentAlignment="Center" Margin="0,0,0,8"
+                                 MaxLength="120" />
+
+                        <TextBlock Text="Description (ce que vous avez fait, ce qui se passe, ce que vous attendiez)" Style="{StaticResource Discret}"
+                                   Margin="0,0,0,2" TextWrapping="Wrap" />
+                        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                                 MinHeight="90" MaxHeight="200" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Margin="0,0,0,10" />
+
+                        <TextBlock Text="Capture d'écran" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <WrapPanel Margin="0,0,0,2">
+                            <Button Style="{StaticResource PetitBouton}" Command="{Binding PrendreEcranQuitteCommand}"
+                                    Visibility="{Binding EcranQuitteDisponible, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding TexteEcranQuitte, StringFormat='📸 {0}'}" />
+                            </Button>
+                            <Button Style="{StaticResource PetitBouton}" Content="📋 Coller (Ctrl+V)" Command="{Binding CollerCaptureCommand}"
+                                    ToolTip="Image du presse-papiers (Windows + Maj + S pour capturer une partie de l'écran)" />
+                            <Button Style="{StaticResource PetitBouton}" Content="📁 Fichier…" Command="{Binding ChoisirCaptureCommand}" />
+                            <Button Style="{StaticResource PetitBouton}" Content="🧽 Effacer les zones" Command="{Binding EffacerZonesCommand}"
+                                    Visibility="{Binding ACapture, Converter={StaticResource Visible}}" />
+                            <Button Style="{StaticResource PetitBouton}" Content="✕ Retirer la capture" Command="{Binding RetirerCaptureCommand}"
+                                    Visibility="{Binding ACapture, Converter={StaticResource Visible}}" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Aide}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Visibility="{Binding SansCapture, Converter={StaticResource Visible}}"
+                                   Text="Facultatif. Une fois la capture ajoutée, tracez des rectangles à la souris sur les montants, noms ou numéros de compte : ils seront noircis avant l'envoi." />
+                        <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="6" Padding="2" HorizontalAlignment="Left"
+                                Visibility="{Binding ACapture, Converter={StaticResource Visible}}" Margin="0,0,0,4">
+                            <Grid x:Name="ZoneCapture">
+                                <Image x:Name="ImageCapture" Source="{Binding Capture, Converter={StaticResource ImageOctets}}" Stretch="Uniform"
+                                       MaxHeight="300" StretchDirection="DownOnly" />
+                                <Canvas x:Name="CanvasZones" Background="Transparent" Cursor="Cross"
+                                        Width="{Binding ActualWidth, ElementName=ImageCapture}" Height="{Binding ActualHeight, ElementName=ImageCapture}"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="True"
+                                        MouseLeftButtonDown="Zones_Debut" MouseMove="Zones_Deplacement" MouseLeftButtonUp="Zones_Fin" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="{Binding TexteZones}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,10"
+                                   Foreground="{DynamicResource TexteDiscret}" />
+
+                        <DockPanel>
+                            <Button DockPanel.Dock="Left" Style="{StaticResource BoutonPrincipal}" Command="{Binding EnvoyerCommand}" Padding="16,7">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE724;" Margin="0,0,8,0" />
+                                    <TextBlock Text="Envoyer la remontée" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding EtatEnvoi}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Positif}" FontWeight="SemiBold" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Liste et remontée choisie -->
+            <Border Grid.Column="1" Style="{StaticResource Carte}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" MinHeight="120" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,8">
+                        <ComboBox DockPanel.Dock="Right" Width="150" ItemsSource="{x:Static vm:RemonteesViewModel.Filtres}" SelectedItem="{Binding Filtre}" />
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource PuceTitre}" Background="{DynamicResource Accent2}" />
+                            <TextBlock Text="Remontées" Style="{StaticResource TitreCarte}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Grid Grid.Row="1">
+                        <TextBlock Style="{StaticResource Aide}" Text="{Binding TexteVide}" Visibility="{Binding Vide, Converter={StaticResource Visible}}" />
+                        <ListBox x:Name="ListeRemontees" ItemsSource="{Binding Liste}" SelectedItem="{Binding Selection}" BorderThickness="0"
+                                 Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:Remontee}">
+                                    <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="2,7">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                                <Border x:Name="PastilleType" Style="{StaticResource Pastille}" Background="{DynamicResource Accent2}">
+                                                    <TextBlock x:Name="TexteType" Text="💡 Amélioration" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                                                </Border>
+                                                <Border x:Name="PastilleStatut" Style="{StaticResource Pastille}" Background="{DynamicResource Accent1}">
+                                                    <TextBlock Text="{Binding LibelleStatut}" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                                                </Border>
+                                                <TextBlock Text="{Binding Entete}" Style="{StaticResource Discret}" VerticalAlignment="Center" FontSize="11"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Titre}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource Texte}" />
+                                            <TextBlock Text="{Binding EnteteReponse, StringFormat='💬 {0}'}" FontSize="11" Foreground="{DynamicResource TexteDiscret}"
+                                                       Visibility="{Binding AUneReponse, Converter={StaticResource Visible}}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding EstBug}" Value="True">
+                                            <Setter TargetName="PastilleType" Property="Background" Value="{DynamicResource Negatif}" />
+                                            <Setter TargetName="TexteType" Property="Text" Value="🐞 Bug" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Statut}" Value="encours">
+                                            <Setter TargetName="PastilleStatut" Property="Background" Value="{DynamicResource Accent3}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Statut}" Value="faite">
+                                            <Setter TargetName="PastilleStatut" Property="Background" Value="{DynamicResource Positif}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Statut}" Value="refusee">
+                                            <Setter TargetName="PastilleStatut" Property="Background" Value="{DynamicResource TexteDiscret}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+
+                    <!-- Remontée choisie -->
+                    <Border Grid.Row="2" BorderBrush="{DynamicResource Bordure}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,8,0,0"
+                            Visibility="{Binding ASelection, Converter={StaticResource Visible}}">
+                        <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <!-- Lecture -->
+                                <StackPanel Visibility="{Binding PasEnEdition, Converter={StaticResource Visible}}">
+                                    <TextBlock Text="{Binding Selection.Titre}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{Binding Selection.Entete}" Style="{StaticResource Discret}" FontSize="11" Margin="0,2,0,6" TextWrapping="Wrap" />
+                                    <TextBox Text="{Binding Selection.Description, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
+                                             Background="Transparent" Padding="0" Margin="0,0,0,6" />
+                                    <TextBlock Text="{Binding EtatCapture}" Style="{StaticResource Discret}" FontSize="11" />
+                                    <Image Source="{Binding CaptureSelection, Converter={StaticResource ImageOctets}}" MaxHeight="220" HorizontalAlignment="Left"
+                                           StretchDirection="DownOnly" Margin="0,0,0,8" Cursor="Hand" MouseLeftButtonUp="Capture_Ouvrir"
+                                           ToolTip="Cliquer pour voir en grand" />
+                                </StackPanel>
+
+                                <!-- Modification -->
+                                <StackPanel Visibility="{Binding EnEdition, Converter={StaticResource Visible}}" Margin="0,0,0,8">
+                                    <TextBlock Text="Titre" Style="{StaticResource Discret}" />
+                                    <TextBox Text="{Binding TitreEdition, UpdateSourceTrigger=PropertyChanged}" Height="28" VerticalContentAlignment="Center" Margin="0,0,0,6" />
+                                    <TextBlock Text="Description" Style="{StaticResource Discret}" />
+                                    <TextBox Text="{Binding DescriptionEdition, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                                             MinHeight="70" MaxHeight="160" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Margin="0,0,0,6" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource PetitBouton}" Content="✓ Enregistrer" Command="{Binding EnregistrerEditionCommand}" />
+                                        <Button Style="{StaticResource PetitBouton}" Content="Annuler" Command="{Binding AnnulerEditionCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <TextBlock Text="Réponse" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                <TextBlock Text="{Binding Selection.EnteteReponse}" Style="{StaticResource Discret}" FontSize="11"
+                                           Visibility="{Binding Selection.AUneReponse, Converter={StaticResource Visible}}" />
+                                <TextBox Text="{Binding ReponseSaisie, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                                         MinHeight="50" MaxHeight="120" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Margin="0,0,0,6" />
+                                <WrapPanel>
+                                    <Button Style="{StaticResource PetitBouton}" Content="💬 Enregistrer la réponse" Command="{Binding RepondreCommand}" />
+                                    <Button Style="{StaticResource PetitBouton}" Content="⏳ En cours" Command="{Binding ChangerStatutCommand}" CommandParameter="encours" />
+                                    <Button Style="{StaticResource PetitBouton}" Content="✅ Faite" Command="{Binding ChangerStatutCommand}" CommandParameter="faite" />
+                                    <Button Style="{StaticResource PetitBouton}" Content="⛔ Pas retenue" Command="{Binding ChangerStatutCommand}" CommandParameter="refusee" />
+                                    <Button Style="{StaticResource PetitBouton}" Content="↺ Rouvrir" Command="{Binding ChangerStatutCommand}" CommandParameter="recue" />
+                                    <Button Style="{StaticResource PetitBouton}" Content="✏ Modifier" Command="{Binding ModifierCommand}" />
+                                    <Button Style="{StaticResource PetitBouton}" Content="🗑 Supprimer" Command="{Binding SupprimerCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>
