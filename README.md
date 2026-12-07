@@ -153,6 +153,12 @@ d'opérations, numéro de compte ni nom) ; la conversation n'est pas enregistré
 Un document protégé est chiffré (AES-256) avec le mot de passe du coffre ; la clé de secours donnée à la création
 du mot de passe permet d'en choisir un nouveau en cas d'oubli. Sans l'un ni l'autre, un document protégé est perdu.
 
+## Remontées
+
+Les remontées (bugs et améliorations) sont des tickets du dépôt privé `Yggdrasil82/mon-budget-remontees`. La compilation
+intègre, chiffré, le secret `JETON_REMONTEES` (jeton fin : « Issues » en lecture et écriture sur ce seul dépôt). Jeton
+renouvelé : mettre à jour le secret puis publier une nouvelle version.
+
 ## Développement
 
 Outils gratuits : [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
