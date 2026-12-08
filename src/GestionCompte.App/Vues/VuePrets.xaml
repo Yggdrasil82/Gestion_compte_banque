@@ -1,6 +1,7 @@
 <UserControl x:Class="GestionCompte.App.Vues.VuePrets"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GestionCompte.App"
              x:Name="Racine">
     <UserControl.Resources>
         <Style x:Key="Tuile" TargetType="Border" BasedOn="{StaticResource Carte}">
@@ -125,7 +126,7 @@
 
                     <StackPanel Grid.Column="0">
                         <!-- Paliers et assurance -->
-                        <Border Style="{StaticResource Carte}">
+                        <Border local:Visite.Titre="Paliers" Style="{StaticResource Carte}">
                             <StackPanel>
                                 <DockPanel>
                                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Top">
@@ -289,7 +290,7 @@
                 </Grid>
 
                 <!-- Tableau d'amortissement -->
-                <Border Style="{StaticResource Carte}" Visibility="{Binding ASelection, Converter={StaticResource Visible}}">
+                <Border local:Visite.Titre="Tableau d'amortissement" Style="{StaticResource Carte}" Visibility="{Binding ASelection, Converter={StaticResource Visible}}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
                             <Border Style="{StaticResource PuceTitre}" Background="{DynamicResource Accent2}" />

@@ -20,6 +20,8 @@ public partial class App : Application
 
         // Infobulles affichées tant que la souris reste dessus (les explications des calculs sont longues à lire).
         ToolTipService.ShowDurationProperty.OverrideMetadata(typeof(DependencyObject), new FrameworkPropertyMetadata(int.MaxValue));
+        // Bulles d'aide des boutons qui n'en ont pas (2.24.0).
+        Bulles.Activer();
 
         // Toute l'application en français (dates, nombres), quelle que soit la langue de Windows.
         CultureInfo.DefaultThreadCurrentCulture = Montants.Francais;

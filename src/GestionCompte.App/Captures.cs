@@ -511,6 +511,31 @@ internal static class Captures
             await Capturer(("57-verification-solde-ocean", Ambiance.Ocean, false, MainViewModel.OngletVerification, false));
             await Capturer(("58-verification-solde-nuit-sombre", Ambiance.Nuit, true, MainViewModel.OngletVerification, false));
 
+            // Visite guidée et aide de l'écran (2.24.0) : présentation, puis une zone montrée.
+            async Task CapturerVisite(string nom, Ambiance ambiance, bool sombre, int onglet, string? zone)
+            {
+                vm.Apparence.Ambiance = ambiance;
+                vm.Apparence.ModeSombre = sombre;
+                vm.OngletSelectionne = onglet;
+                hote.Height = Hauteur;
+                await MettreEnPage(hote, Hauteur);
+                var calque = fenetre.LancerVisite(MainViewModel.NomOnglet(onglet));
+                Console.WriteLine($"Visite {MainViewModel.NomOnglet(onglet)} : {string.Join(" | ", calque.Titres)}");
+                if (zone is not null && !calque.AllerA(zone))
+                    calque.Aller(Math.Min(1, calque.Total - 1));
+                await MettreEnPage(hote, Hauteur);
+                Enregistrer(hote, Path.Combine(dossier, nom + ".png"), Hauteur);
+                calque.Fermer();
+            }
+            await CapturerVisite("59-visite-mois-presentation", Ambiance.Ocean, false, MainViewModel.OngletMois, null);
+            await CapturerVisite("60-visite-mois-operations", Ambiance.Ocean, false, MainViewModel.OngletMois, "Opérations");
+            await CapturerVisite("61-visite-mois-bandeau-sombre", Ambiance.Nuit, true, MainViewModel.OngletMois, GuideModules.Bandeau);
+            await CapturerVisite("62-visite-previsionnel-pastel", Ambiance.Pastel, false, MainViewModel.OngletPrevisionnel, "Opérations ponctuelles prévues");
+            await CapturerVisite("63-visite-aide-budget", Ambiance.Ocean, false, MainViewModel.OngletAide, "Répartition 50 / 30 / 20");
+            vm.OngletSelectionne = MainViewModel.OngletPrevisionnel;
+            vm.AideEcranCommand.Execute(null);
+            await Capturer(("64-aide-ecran-previsionnel", Ambiance.Ocean, false, MainViewModel.OngletManuel, false));
+
             // Barre de gauche réduite aux icônes, thème Outils ouvert.
             vm.Apparence.BasculerBarreCommand.Execute(null);
             await Capturer(("48-barre-reduite-ocean", Ambiance.Ocean, false, MainViewModel.OngletAchats, false));

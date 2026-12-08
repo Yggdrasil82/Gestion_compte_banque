@@ -20,6 +20,17 @@ public partial class MainWindow : Window
         BarreBudget.DataContextChanged += (_, _) => Suivre((BarreBudget.DataContext as MainViewModel)?.Apparence);
     }
 
+    /// <summary>« Visite guidée » : les cartes de l'écran affiché, l'une après l'autre.</summary>
+    private void Visite_Click(object sender, RoutedEventArgs e) => LancerVisite();
+
+    /// <summary>Lance la visite de l'écran affiché (aussi utilisé par les captures).</summary>
+    public CalqueVisite LancerVisite(string? nomEcran = null)
+    {
+        var nom = nomEcran ?? (DataContext as MainViewModel)?.NomEcranAffiche ?? "Visite guidée";
+        Calque.Demarrer(ZoneEcran, nom);
+        return Calque;
+    }
+
     /// <summary>Range les modules de la barre de gauche dans l'ordre choisi pour le compte ouvert.</summary>
     private void Suivre(ApparenceViewModel? apparence)
     {

@@ -1,6 +1,7 @@
 <UserControl x:Class="GestionCompte.App.Vues.VueMoisEpuree"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GestionCompte.App"
              xmlns:vm="clr-namespace:GestionCompte.Presentation;assembly=GestionCompte.Presentation">
     <UserControl.Resources>
         <Style x:Key="LibelleBande" TargetType="TextBlock" BasedOn="{StaticResource Discret}">
@@ -443,7 +444,7 @@
     <ScrollViewer x:Name="Defilement" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
             <!-- Bande du haut : solde de fin de mois, chiffres choisis et bouton Personnaliser -->
-            <Border Style="{StaticResource Carte}" Padding="18,12">
+            <Border local:Visite.Titre="Personnaliser" Style="{StaticResource Carte}" Padding="18,12">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0"
                             Command="{Binding Disposition.BasculerEditionCommand}">

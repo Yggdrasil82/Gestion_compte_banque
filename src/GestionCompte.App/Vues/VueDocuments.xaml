@@ -1,6 +1,7 @@
 <UserControl x:Class="GestionCompte.App.Vues.VueDocuments"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GestionCompte.App">
     <UserControl.Resources>
         <Style x:Key="Etiquette" TargetType="TextBlock" BasedOn="{StaticResource Discret}">
             <Setter Property="FontSize" Value="12" />
@@ -82,7 +83,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource Carte}">
+                <Border local:Visite.Titre="Liste des documents" Style="{StaticResource Carte}">
                     <Grid>
                         <!-- Coffre vide. -->
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"

@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:GestionCompte.Presentation;assembly=GestionCompte.Presentation"
+        xmlns:local="clr-namespace:GestionCompte.App"
         Title="Gestion Compte Banque"
         Icon="/Ressources/icone.ico"
         Width="1400" Height="880" MinWidth="1100" MinHeight="640"
@@ -237,7 +238,20 @@
             <TextBlock DockPanel.Dock="Bottom" Text="{Binding Statut}" Style="{StaticResource Discret}" FontSize="12"
                        Margin="22,0,22,8" TextTrimming="CharacterEllipsis" />
 
-            <Grid Margin="12,12,12,4">
+            <!-- Aide de l'écran affiché (2.24.0) : visite guidée et chapitre du manuel. -->
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,22,0">
+                <Button x:Name="BoutonVisite" Click="Visite_Click" Padding="10,3" FontSize="12"
+                        ToolTip="Découvrir cet écran zone par zone (Échap pour arrêter, flèches pour avancer)">
+                    <TextBlock Text="🎓 Visite guidée" />
+                </Button>
+                <Button Command="{Binding AideEcranCommand}" Padding="10,3" FontSize="12" Margin="0"
+                        Visibility="{Binding AideEcranVisible, Converter={StaticResource Visible}}"
+                        ToolTip="Ouvrir le manuel au chapitre de cet écran">
+                    <TextBlock Text="? Aide sur cet écran" />
+                </Button>
+            </StackPanel>
+
+            <Grid x:Name="ZoneEcran" Margin="12,4,12,4">
                 <!-- Écran Mois -->
                 <DockPanel Visibility="{Binding OngletSelectionne, Converter={StaticResource VisibleSiEgal}, ConverterParameter=0}">
                     <!-- Bandeau coloré : navigation entre les mois et actions. -->
@@ -392,5 +406,8 @@
                                 Visibility="{Binding OngletSelectionne, Converter={StaticResource VisibleSiEgal}, ConverterParameter=18}" />
             </Grid>
         </DockPanel>
+
+        <!-- Calque de la visite guidée, sur toute la fenêtre. -->
+        <local:CalqueVisite x:Name="Calque" Grid.ColumnSpan="2" />
     </Grid>
 </Window>

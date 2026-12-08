@@ -320,6 +320,7 @@ public sealed partial class MainViewModel : ObservableObject
         OngletBourse => "Bourse",
         OngletImpots => "Impôts",
         OngletVerification => "Vérification du solde",
+        OngletRemontees => "Remontées",
         _ => "Autre",
     };
 
@@ -600,6 +601,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(AucunMois), nameof(TitreMois))]
     private MoisViewModel? _moisCourant;
 
+    [NotifyPropertyChangedFor(nameof(AideEcranVisible), nameof(NomEcranAffiche))]
     [ObservableProperty] private int _ongletSelectionne = OngletMois;
 
     [ObservableProperty] private string _statut = "";
@@ -1167,6 +1169,50 @@ public sealed partial class MainViewModel : ObservableObject
 
     private VerificationSoldeViewModel NouvelleVerification(DateOnly date) =>
         new(_compte, Enregistrer, AllerAuMoisDeLaVerification, date);
+
+    /// <summary>Chapitre du manuel qui explique un écran (numéro du chapitre, 0 : aucun).</summary>
+    public static int ChapitreManuel(int onglet) => onglet switch
+    {
+        OngletMois => 3,
+        OngletImport or OngletVerification => 4,
+        OngletPrevisionnel => 5,
+        OngletAide => 6,
+        OngletBilan => 7,
+        OngletDocuments => 8,
+        OngletMail => 9,
+        OngletAchats => 10,
+        OngletLettres => 11,
+        OngletAssistant => 12,
+        OngletCredits => 13,
+        OngletPrets => 14,
+        OngletBourse => 15,
+        OngletImpots => 16,
+        OngletEnsemble => 17,
+        OngletConfiguration => 18,
+        OngletRemontees => 22,
+        _ => 0,
+    };
+
+    /// <summary>« ? Aide sur cet écran » : visible partout sauf dans le manuel lui-même.</summary>
+    public bool AideEcranVisible => OngletSelectionne != OngletManuel && ChapitreManuel(OngletSelectionne) > 0;
+
+    /// <summary>Nom de l'écran affiché (titre de la visite guidée).</summary>
+    public string NomEcranAffiche => NomOnglet(OngletSelectionne);
+
+    /// <summary>Ouvre le manuel au chapitre de l'écran affiché.</summary>
+    [RelayCommand]
+    private void AideEcran()
+    {
+        var numero = ChapitreManuel(OngletSelectionne);
+        if (numero == 0)
+            return;
+        var manuel = ManuelUtilisation;
+        manuel.Recherche = "";
+        var chapitre = manuel.Chapitres.FirstOrDefault(c => c.Titre.TrimStart().StartsWith(numero + ".", StringComparison.Ordinal));
+        if (chapitre is not null)
+            manuel.Selection = chapitre;
+        OngletSelectionne = OngletManuel;
+    }
 
     /// <summary>Ouvre « Vérifier le solde » : date de la dernière opération importée (sinon aujourd'hui), solde à taper.</summary>
     [RelayCommand]

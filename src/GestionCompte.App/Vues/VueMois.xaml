@@ -1,6 +1,7 @@
 <UserControl x:Class="GestionCompte.App.Vues.VueMois"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GestionCompte.App">
     <UserControl.Resources>
         <!-- Tuile de chiffre clé, avec un liseré de couleur à gauche. -->
         <Style x:Key="Tuile" TargetType="Border" BasedOn="{StaticResource Carte}">
@@ -214,7 +215,7 @@
         </Grid>
 
         <!-- Opérations du mois -->
-        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource Carte}">
+        <Border Grid.Row="2" Grid.Column="0" local:Visite.Titre="Opérations" Style="{StaticResource Carte}">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Top">
