@@ -106,6 +106,8 @@ du classeur Excel d'origine.
 ## Prochainement
 
 - Recherche des achats : Groq « Compound » (recherche internet intégrée, même clé Groq) en deuxième choix.
+- Bourse : afficher la date du dernier import de relevé, comme pour les comptes courants (remontée de p.legrand).
+- Dates sur les opérations (remontée de p.legrand) : en attente de précision.
 
 ## Télécharger l'application
 
