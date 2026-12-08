@@ -42,7 +42,8 @@ public static class Visite
         {
             if (o is FrameworkElement fe)
             {
-                if (!fe.IsVisible)
+                // Visibility plutôt que IsVisible : les captures rendent l'écran sans l'afficher.
+                if (fe.Visibility != Visibility.Visible)
                     return;
                 if (fe.ActualWidth > 4 && fe.ActualHeight > 4)
                 {
@@ -92,7 +93,7 @@ public static class Visite
                 var enfant = VisualTreeHelper.GetChild(o, i);
                 if (enfant is Border b && ReferenceEquals(b.Style, carte))
                     continue; // carte imbriquée : son titre est le sien
-                if (enfant is TextBlock t && ReferenceEquals(t.Style, titreCarte) && t.IsVisible && !string.IsNullOrWhiteSpace(t.Text))
+                if (enfant is TextBlock t && ReferenceEquals(t.Style, titreCarte) && t.Visibility == Visibility.Visible && !string.IsNullOrWhiteSpace(t.Text))
                 {
                     trouve = t.Text;
                     return;
@@ -249,7 +250,7 @@ public sealed class CalqueVisite : Grid
         if (_etape > 0)
         {
             var element = _zones[_etape - 1].Element;
-            if (element.IsVisible && PresentationSource.FromVisual(element) is not null)
+            if (element.Visibility == Visibility.Visible && element.ActualWidth > 0)
             {
                 try
                 {
