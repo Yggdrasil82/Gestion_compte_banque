@@ -118,7 +118,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Date" Width="100" SortMemberPath="DateValeur">
+                        <DataGridTemplateColumn Header="Date" Width="90" MinWidth="90" SortMemberPath="DateValeur">
                             <DataGridTemplateColumn.HeaderStyle>
                                 <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                                     <Setter Property="ToolTip" Value="Date de valeur : jour où l'opération passe sur le compte (reprise du relevé à l'import, modifiable)." />

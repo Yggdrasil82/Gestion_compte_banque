@@ -501,7 +501,7 @@ public sealed partial class OperationViewModel : ObservableObject
     }
 
     /// <summary>Date de valeur affichée dans la colonne « Date » (vide si inconnue).</summary>
-    public string DateTexte => DateValeur?.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("fr-FR")) ?? "";
+    public string DateTexte => DateValeur?.ToString("dd/MM/yy", System.Globalization.CultureInfo.GetCultureInfo("fr-FR")) ?? "";
 
     /// <summary>Info-bulle de la ligne : import qui a validé ou ajouté l'opération, ou « Pointée à la main ».</summary>
     public string? Origine => OrigineImport.Texte(Modele.Trace, Modele.IdentifiantBanque, Modele.Pointee, "Validée", "Pointée à la main.", "Importée");
