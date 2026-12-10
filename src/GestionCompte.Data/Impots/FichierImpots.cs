@@ -24,6 +24,9 @@ public sealed class FichierImpots
     public List<AffectationRevenu> Affectations { get; set; } = new();
     public List<RevenuManuel> RevenusManuels { get; set; } = new();
 
+    /// <summary>Logements loués vides (déclaration 2044), depuis la 2.25.0.</summary>
+    public List<LogementLoue> Logements { get; set; } = new();
+
     public void Charger()
     {
         if (!File.Exists(_chemin))
@@ -34,16 +37,17 @@ public sealed class FichierImpots
         Foyer = contenu.Foyer ?? new FoyerFiscal();
         Affectations = contenu.Affectations ?? new List<AffectationRevenu>();
         RevenusManuels = contenu.RevenusManuels ?? new List<RevenuManuel>();
+        Logements = contenu.Logements ?? new List<LogementLoue>();
     }
 
     public void Enregistrer()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_chemin)!);
         var temporaire = _chemin + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(new Contenu(1, Parametres, Foyer, Affectations, RevenusManuels), Options));
+        File.WriteAllText(temporaire, JsonSerializer.Serialize(new Contenu(1, Parametres, Foyer, Affectations, RevenusManuels, Logements), Options));
         File.Move(temporaire, _chemin, true);
     }
 
     private sealed record Contenu(int Version, ParametresImpot? Parametres, FoyerFiscal? Foyer, List<AffectationRevenu>? Affectations,
-        List<RevenuManuel>? RevenusManuels);
+        List<RevenuManuel>? RevenusManuels, List<LogementLoue>? Logements = null);
 }

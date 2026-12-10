@@ -198,11 +198,52 @@ public sealed class VirementsLiesTests : IDisposable
         var avant = VirementsLies.Signature(courant, Livret);
         var virement = Virement(courant, Octobre, 20m);
         var apres = VirementsLies.Signature(courant, Livret);
-        virement.Pointee = true;
+        virement.Enveloppe = "Courses";
 
         Assert.NotEqual(avant, apres);
         Assert.Equal(apres, VirementsLies.Signature(courant, Livret));
         Assert.Equal(new[] { Livret }, VirementsLies.ComptesLies(courant));
+    }
+
+    [Fact]
+    public void Synchroniser_CaseCochee_RecopieeSeulementQuandElleChange()
+    {
+        var courant = Compte(Octobre, 1);
+        var virement = Virement(courant, Octobre, 500m);
+        var livret = Compte(Octobre, 1);
+        VirementsLies.Synchroniser(courant, Courant, livret, Livret);
+        var double_ = Assert.Single(Lies(livret));
+        Assert.False(double_.Pointee);
+
+        // Case cochée dans le livret à la main : une synchronisation sans changement de case ne la touche pas.
+        double_.Pointee = true;
+        Assert.False(VirementsLies.Synchroniser(courant, Courant, livret, Livret, new HashSet<string>()).Modifie);
+        Assert.True(double_.Pointee);
+
+        // Cochée puis décochée dans le compte courant : recopiée.
+        var avant = VirementsLies.Pointages(courant);
+        virement.Pointee = true;
+        double_.Pointee = false;
+        var modifies = VirementsLies.PointagesModifies(avant, VirementsLies.Pointages(courant));
+        Assert.Equal(new[] { virement.IdLien }, modifies);
+        Assert.True(VirementsLies.Synchroniser(courant, Courant, livret, Livret, modifies).Modifie);
+        Assert.True(double_.Pointee);
+
+        avant = VirementsLies.Pointages(courant);
+        virement.Pointee = false;
+        modifies = VirementsLies.PointagesModifies(avant, VirementsLies.Pointages(courant));
+        VirementsLies.Synchroniser(courant, Courant, livret, Livret, modifies);
+        Assert.False(double_.Pointee);
+    }
+
+    [Fact]
+    public void Signature_ChangeQuandLaCaseChange()
+    {
+        var courant = Compte(Octobre, 1);
+        var virement = Virement(courant, Octobre, 500m);
+        var avant = VirementsLies.Signature(courant, Livret);
+        virement.Pointee = true;
+        Assert.NotEqual(avant, VirementsLies.Signature(courant, Livret));
     }
 }
 

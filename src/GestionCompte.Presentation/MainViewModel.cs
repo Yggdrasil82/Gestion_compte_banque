@@ -186,6 +186,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _compte = compte;
             _signaturesVirements.Clear();
+            _pointagesVirements = VirementsLies.Pointages(compte);
             _indexMois = IndexMoisParDefaut();
             if (OngletSelectionne == OngletImport)
                 OngletSelectionne = OngletMois;
@@ -201,6 +202,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Empreinte des virements déjà recopiés dans chaque autre compte (par fichier).</summary>
     private readonly Dictionary<string, string> _signaturesVirements = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Case cochée des virements liés à la dernière synchronisation : un changement est recopié dans l'autre compte.</summary>
+    private Dictionary<string, bool> _pointagesVirements = new(StringComparer.Ordinal);
 
     /// <summary>Autres comptes de la liste, proposés dans les colonnes « Virement avec ».</summary>
     private ComptesLiables AutresComptes() =>
@@ -222,6 +226,9 @@ public sealed partial class MainViewModel : ObservableObject
             .Where(id => !string.Equals(id, actif.Fichier, StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+        var pointages = VirementsLies.Pointages(_compte);
+        var pointagesModifies = VirementsLies.PointagesModifies(_pointagesVirements, pointages);
+        _pointagesVirements = pointages;
         foreach (var id in cibles)
         {
             var entree = _registre.Comptes.FirstOrDefault(c => string.Equals(c.Fichier, id, StringComparison.OrdinalIgnoreCase));
@@ -237,7 +244,7 @@ public sealed partial class MainViewModel : ObservableObject
                 var autre = depot.Charger(_moisDuJour);
                 if (autre is null)
                     continue;
-                var resultat = VirementsLies.Synchroniser(_compte, actif.Fichier, autre, entree.Fichier);
+                var resultat = VirementsLies.Synchroniser(_compte, actif.Fichier, autre, entree.Fichier, pointagesModifies);
                 if (resultat.Modifie)
                 {
                     depot.Enregistrer(autre);

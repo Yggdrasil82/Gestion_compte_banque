@@ -56,6 +56,7 @@ public sealed partial class DispositionMoisViewModel : ObservableObject
     public const string ElementCompteCumul = "cumul";
     public const string ElementVirement = "virement";
     public const string ElementSolde = "solde";
+    public const string ElementDate = "date";
 
     /// <summary>Débit et crédit dans deux colonnes ; sinon une seule colonne « Montant ».</summary>
     public const string ElementDebitCreditSepares = "separes";
@@ -73,7 +74,7 @@ public sealed partial class DispositionMoisViewModel : ObservableObject
     private static readonly string[] AffichesParDefaut =
     {
         ElementRevenus, ElementDepenses, ElementEpargne, ElementBarres, ElementCategorie, ElementEnveloppe,
-        ElementCompteCumul, ElementVirement, ElementSolde,
+        ElementCompteCumul, ElementVirement, ElementSolde, ElementDate,
     };
 
     private readonly DispositionMois _reglage;
@@ -228,6 +229,9 @@ public sealed partial class DispositionMoisViewModel : ObservableObject
     public bool AfficherVirement { get => Affiche(ElementVirement); set => Afficher(ElementVirement, value, nameof(AfficherVirement)); }
 
     public bool AfficherSolde { get => Affiche(ElementSolde); set => Afficher(ElementSolde, value, nameof(AfficherSolde)); }
+
+    /// <summary>Colonne « Date » (date de valeur des opérations).</summary>
+    public bool AfficherDate { get => Affiche(ElementDate); set => Afficher(ElementDate, value, nameof(AfficherDate)); }
 
     /// <summary>Débit et crédit dans deux colonnes (sinon une seule colonne « Montant », débits en rouge et crédits en vert).</summary>
     public bool DebitCreditSepares

@@ -492,6 +492,7 @@ public static class ImportReleve
                 operation.Pointee = true;
                 operation.IdentifiantBanque = source.Identifiant;
                 operation.Trace = trace;
+                operation.DateValeur = source.Date;
                 continue;
             }
 
@@ -500,6 +501,7 @@ public static class ImportReleve
                 Pointee = true,
                 IdentifiantBanque = source.Identifiant,
                 Trace = trace,
+                DateValeur = source.Date,
                 Enveloppe = source.Montant < 0 && !string.IsNullOrWhiteSpace(ligne.Enveloppe) ? ligne.Enveloppe : null,
             };
             AppliquerMontant(nouvelle, source.Montant);

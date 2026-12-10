@@ -147,6 +147,7 @@ public partial class VueMoisEpuree : UserControl
                 "Montant" => !d.DebitCreditSepares,
                 "Débit" or "Crédit" => d.DebitCreditSepares,
                 "Solde" => d.AfficherSolde,
+                "Date" => d.AfficherDate,
                 _ => true,
             };
             colonne.Visibility = affichee ? Visibility.Visible : Visibility.Collapsed;

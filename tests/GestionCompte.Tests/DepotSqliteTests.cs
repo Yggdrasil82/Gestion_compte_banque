@@ -254,6 +254,20 @@ public sealed class DepotSqliteTests : IDisposable
     }
 
     [Fact]
+    public void DateValeur_EnregistreeEtRelue()
+    {
+        var compte = CompteAvecTroisMois();
+        compte.Mois[0].Operations[0].DateValeur = new DateOnly(2026, 10, 7);
+        var depot = new DepotSqlite(Chemin());
+
+        depot.Enregistrer(compte);
+        var relu = depot.Charger()!;
+
+        Assert.Equal(new DateOnly(2026, 10, 7), relu.Mois[0].Operations[0].DateValeur);
+        Assert.Null(relu.Mois[0].Operations[1].DateValeur);
+    }
+
+    [Fact]
     public void FichierAuFormat3_MoisPasEncoreCommences_RevenusNonRecus()
     {
         var depot = new DepotSqlite(Chemin());

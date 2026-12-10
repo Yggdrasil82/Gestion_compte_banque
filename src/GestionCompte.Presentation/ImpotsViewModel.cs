@@ -45,6 +45,7 @@ public sealed partial class ImpotsViewModel : ObservableObject
             Erreur = $"Les réglages des impôts n'ont pas pu être lus : {e.Message}";
         }
         CreerParametres();
+        ChargerLogements();
     }
 
     public int Annee => _annee;
@@ -143,7 +144,9 @@ public sealed partial class ImpotsViewModel : ObservableObject
         _chargement = true;
         Lignes.Clear();
         decimal plusValues = 0;
-        foreach (var (nom, compte) in _comptes())
+        var comptes = _comptes();
+        ActualiserPrets(comptes);
+        foreach (var (nom, compte) in comptes)
         {
             foreach (var (revenu, montant) in RevenusDeLAnnee(compte, _annee))
             {
@@ -159,6 +162,8 @@ public sealed partial class ImpotsViewModel : ObservableObject
             RevenusManuels.Add(new RevenuManuelViewModel(this, manuel.Libelle, manuel.Type, manuel.Montant, manuel.Personne));
         PlusValues = plusValues;
         OnPropertyChanged(nameof(AvecBourse));
+        foreach (var logement in Logements)
+            logement.ActualiserPret();
         _chargement = false;
         Recalculer();
     }
@@ -234,9 +239,11 @@ public sealed partial class ImpotsViewModel : ObservableObject
         foreach (var ligne in Lignes)
             ligne.ActualiserEstimation();
         var revenus = RevenusFiscaux();
-        Estimation = CalculImpot.Calculer(_fichier.Parametres, Foyer, revenus, PlusValues);
-        Pistes = CalculImpot.Pistes(_fichier.Parametres, Foyer, revenus, PlusValues);
+        Foncier = CalculerFoncier();
+        Estimation = CalculImpot.Calculer(_fichier.Parametres, Foyer, revenus, PlusValues, Foncier);
+        Pistes = CalculImpot.Pistes(_fichier.Parametres, Foyer, revenus, PlusValues, Foncier);
         Detail = ConstruireDetail(Estimation);
+        ComparerRegimes(revenus);
         foreach (var nom in new[]
                  {
                      nameof(Situation), nameof(Enfants), nameof(TauxPrelevement), nameof(FraisReels), nameof(VersementsPer), nameof(Dons),
@@ -256,7 +263,16 @@ public sealed partial class ImpotsViewModel : ObservableObject
             Ajouter("Salaires nets imposables", e.Salaires);
             Ajouter(e.FraisReelsRetenus ? "Frais réels" : "Déduction de 10 %", -e.DeductionSalaires);
         }
-        if (e.LoyersNus > 0)
+        if (e.RegimeReelFoncier && e.Foncier is { } foncier)
+        {
+            Ajouter("Loyers de location vide", foncier.Loyers);
+            Ajouter("Charges déductibles (régime réel, 2044)", -foncier.Charges);
+            if (foncier.AnterieursUtilises > 0)
+                Ajouter("Déficits fonciers des années passées", -foncier.AnterieursUtilises);
+            if (e.DeficitFoncierImpute > 0)
+                Ajouter("Déficit foncier déduit des autres revenus", -e.DeficitFoncierImpute);
+        }
+        else if (e.LoyersNus > 0)
         {
             Ajouter("Loyers de location vide", e.LoyersNus);
             Ajouter("Abattement micro-foncier (30 %)", e.FoncierImposable - e.LoyersNus);
@@ -369,6 +385,8 @@ public sealed partial class ImpotsViewModel : ObservableObject
         Ajouter("Déduction des salaires : maximum", () => p.AbattementMaximum, v => p.AbattementMaximum = v);
         Ajouter("Micro-foncier : abattement", () => p.AbattementMicroFoncier, v => p.AbattementMicroFoncier = v, true);
         Ajouter("Micro-foncier : plafond des loyers", () => p.PlafondMicroFoncier, v => p.PlafondMicroFoncier = v);
+        Ajouter("Régime réel : déficit déductible du revenu global", () => p.PlafondDeficitFoncier, v => p.PlafondDeficitFoncier = v);
+        Ajouter("Régime réel : frais de gestion par logement", () => p.FraisGestionFoncier, v => p.FraisGestionFoncier = v);
         Ajouter("Micro-BIC meublé : abattement", () => p.AbattementMicroBic, v => p.AbattementMicroBic = v, true);
         Ajouter("Micro-BIC meublé : plafond des loyers", () => p.PlafondMicroBic, v => p.PlafondMicroBic = v);
         Ajouter("Prélèvements sociaux : location vide", () => p.PrelevementsSociauxFonciers, v => p.PrelevementsSociauxFonciers = v, true);
@@ -402,6 +420,7 @@ public sealed partial class ImpotsViewModel : ObservableObject
             .Concat(_fichier.Affectations.Where(a => !Lignes.Any(l => l.Compte == a.Compte && l.Revenu == a.Revenu)))
             .ToList();
         _fichier.RevenusManuels = RevenusManuels.Select(r => new RevenuManuel(r.Libelle, r.Type, r.Montant, r.Personne)).ToList();
+        _fichier.Logements = Logements.Select(l => l.Modele).ToList();
         try
         {
             _fichier.Enregistrer();

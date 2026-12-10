@@ -51,8 +51,8 @@ internal static class Captures
     /// <summary>Module Bourse : chiffres clés, titres et opérations importées.</summary>
     private const double HauteurBourse = 4150;
 
-    /// <summary>Module Impôts : revenus, foyer, détail du calcul et pistes.</summary>
-    private const double HauteurImpots = 1620;
+    /// <summary>Module Impôts : revenus, déclaration 2044, foyer, détail du calcul et pistes.</summary>
+    private const double HauteurImpots = 2650;
 
     /// <summary>Mois en entier (virements liés : toutes les opérations visibles).</summary>
     private const double HauteurMoisComplet = 1500;
@@ -314,6 +314,25 @@ internal static class Captures
             vm.Impots.RevenusManuels[^1].IndexType = (int)Core.Impots.TypeRevenuFiscal.Salaire;
             vm.Impots.RevenusManuels[^1].Personne = Core.Impots.PersonnesFoyer.Toutes[2];
             vm.Impots.RevenusManuels[^1].Montant = 2400m;
+            // Déclaration 2044 : un studio loué vide, ses charges et deux factures de travaux (montants inventés).
+            vm.Impots.AjouterLogementCommand.Execute(null);
+            var studio = vm.Impots.Logements[^1];
+            studio.Nom = "Studio rue des Lilas";
+            studio.TaxeFonciere = 640m;
+            studio.Assurance = 165m;
+            studio.AutresCharges = 310m;
+            studio.InteretsEmprunt = 1480m;
+            studio.AjouterTravauxCommand.Execute(null);
+            studio.Travaux[^1].Date = new DateTime(vm.Impots.Annee, 3, 14);
+            studio.Travaux[^1].Entreprise = "Artisan peintre";
+            studio.Travaux[^1].Description = "Peinture du séjour";
+            studio.Travaux[^1].Montant = 2000m;
+            studio.AjouterTravauxCommand.Execute(null);
+            studio.Travaux[^1].Date = new DateTime(vm.Impots.Annee, 5, 11);
+            studio.Travaux[^1].Entreprise = "Carrelage du Sud";
+            studio.Travaux[^1].Description = "Carrelage de la salle d'eau";
+            studio.Travaux[^1].Montant = 1500m;
+            vm.Impots.Regime = 1;
             await Capturer(("46-impots-ocean", Ambiance.Ocean, false, MainViewModel.OngletImpots, false));
             await Capturer(("47-impots-nuit-sombre", Ambiance.Nuit, true, MainViewModel.OngletImpots, false));
 

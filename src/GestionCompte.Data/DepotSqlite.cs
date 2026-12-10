@@ -28,8 +28,9 @@ public sealed class DepotSqlite
     /// Version 12 : portefeuille de bourse (module « Bourse »).
     /// Version 13 : trace de l'import qui a validé chaque opération et revenu.
     /// Version 14 : ancien solde corrigé à la main pour un mois.
+    /// Version 15 : date de valeur des opérations.
     /// </remarks>
-    public const int VersionSchema = 14;
+    public const int VersionSchema = 15;
 
     public DepotSqlite(string cheminFichier)
     {
@@ -163,9 +164,11 @@ public sealed class DepotSqlite
         var lienOperation = ColonneExiste(connexion, "operation", "id_lien") ? "compte_lie, id_lien" : "NULL, NULL";
         // Colonne absente avant le format 13.
         var traceOperation = ColonneExiste(connexion, "operation", "trace_import") ? "trace_import" : "NULL";
+        // Colonne absente avant le format 15.
+        var dateValeur = ColonneExiste(connexion, "operation", "date_valeur") ? "date_valeur" : "NULL";
         Lire(connexion,
             "SELECT mois_id, libelle, debit, credit, pointee, enveloppe, compte_cumul, " +
-            (format4 ? "identifiant_banque" : "NULL") + $", {categorieOperation}, {lienOperation}, {traceOperation} FROM operation ORDER BY mois_id, ordre",
+            (format4 ? "identifiant_banque" : "NULL") + $", {categorieOperation}, {lienOperation}, {traceOperation}, {dateValeur} FROM operation ORDER BY mois_id, ordre",
             l => moisParId[l.GetInt64(0)].Operations.Add(
                 new Operation(l.GetString(1), LireDecimal(l.GetString(2)), LireDecimal(l.GetString(3)))
                 {
@@ -177,6 +180,7 @@ public sealed class DepotSqlite
                     CompteLie = TexteOuNull(l, 9),
                     IdLien = TexteOuNull(l, 10),
                     Trace = LireTrace(TexteOuNull(l, 11)),
+                    DateValeur = LireDateValeur(TexteOuNull(l, 12)),
                 }));
 
         // Table absente avant le format 9.
@@ -319,13 +323,14 @@ public sealed class DepotSqlite
 
             foreach (var (operation, ordre) in mois.Operations.Select((o, i) => (o, i)))
                 Executer(connexion,
-                    "INSERT INTO operation (mois_id, ordre, libelle, debit, credit, pointee, enveloppe, compte_cumul, identifiant_banque, categorie, compte_lie, id_lien, trace_import) " +
-                    "VALUES ($id, $o, $l, $d, $c, $p, $e, $cc, $ib, $cat, $cl, $li, $t)",
+                    "INSERT INTO operation (mois_id, ordre, libelle, debit, credit, pointee, enveloppe, compte_cumul, identifiant_banque, categorie, compte_lie, id_lien, trace_import, date_valeur) " +
+                    "VALUES ($id, $o, $l, $d, $c, $p, $e, $cc, $ib, $cat, $cl, $li, $t, $dv)",
                     ("$id", moisId), ("$o", ordre), ("$l", operation.Libelle), ("$d", EcrireDecimal(operation.Debit)),
                     ("$c", EcrireDecimal(operation.Credit)), ("$p", operation.Pointee ? 1 : 0),
                     ("$e", operation.Enveloppe), ("$cc", operation.CompteCumul), ("$ib", operation.IdentifiantBanque),
                     ("$cat", operation.CategorieOperation), ("$cl", operation.CompteLie), ("$li", operation.IdLien),
-                    ("$t", EcrireTrace(operation.Trace)));
+                    ("$t", EcrireTrace(operation.Trace)),
+                    ("$dv", operation.DateValeur?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         }
 
         foreach (var (prevue, ordre) in compte.OperationsPrevues.Select((o, i) => (o, i)))
@@ -506,8 +511,14 @@ public sealed class DepotSqlite
             Executer(connexion, "ALTER TABLE mois_revenu ADD COLUMN trace_import TEXT");
         if (!ColonneExiste(connexion, "mois", "ancien_solde_corrige"))
             Executer(connexion, "ALTER TABLE mois ADD COLUMN ancien_solde_corrige TEXT");
+        if (!ColonneExiste(connexion, "operation", "date_valeur"))
+            Executer(connexion, "ALTER TABLE operation ADD COLUMN date_valeur TEXT");
         Executer(connexion, $"PRAGMA user_version = {VersionSchema}");
     }
+
+    /// <summary>Date de valeur enregistrée « aaaa-mm-jj » ; une date illisible est ignorée.</summary>
+    private static DateOnly? LireDateValeur(string? texte) =>
+        DateOnly.TryParseExact(texte, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
     /// <summary>Trace d'import enregistrée en JSON ; une trace illisible est ignorée.</summary>
     private static TraceImport? LireTrace(string? json)

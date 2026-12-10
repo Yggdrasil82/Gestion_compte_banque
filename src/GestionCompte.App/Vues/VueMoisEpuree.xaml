@@ -118,6 +118,23 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Date" Width="100" SortMemberPath="DateValeur">
+                            <DataGridTemplateColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                                    <Setter Property="ToolTip" Value="Date de valeur : jour où l'opération passe sur le compte (reprise du relevé à l'import, modifiable)." />
+                                </Style>
+                            </DataGridTemplateColumn.HeaderStyle>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Style="{StaticResource CelluleTexte}" Text="{Binding DateTexte}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                            <DataGridTemplateColumn.CellEditingTemplate>
+                                <DataTemplate>
+                                    <DatePicker SelectedDate="{Binding DateValeur, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellEditingTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Libellé" Binding="{Binding Libelle}" Width="*" MinWidth="150"
                                             ElementStyle="{StaticResource CelluleTexte}" EditingElementStyle="{StaticResource EditionTexte}" />
                         <DataGridTemplateColumn Header="Catégorie" Width="130">
@@ -526,6 +543,7 @@
                         </StackPanel>
                         <StackPanel Margin="0,0,40,8">
                             <TextBlock Style="{StaticResource GroupePanneau}" Text="COLONNES DES OPÉRATIONS" />
+                            <CheckBox Style="{StaticResource CasePanneau}" Content="Date" IsChecked="{Binding Disposition.AfficherDate}" />
                             <CheckBox Style="{StaticResource CasePanneau}" Content="Catégorie" IsChecked="{Binding Disposition.AfficherCategorie}" />
                             <CheckBox Style="{StaticResource CasePanneau}" Content="Enveloppe" IsChecked="{Binding Disposition.AfficherEnveloppe}" />
                             <CheckBox Style="{StaticResource CasePanneau}" Content="Compte cumulé" IsChecked="{Binding Disposition.AfficherCompteCumul}" />

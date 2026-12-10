@@ -96,6 +96,9 @@ public sealed class Operation
 
     /// <summary>Identifiant commun à ce virement et à son double dans l'autre compte, ou null.</summary>
     public string? IdLien { get; set; }
+
+    /// <summary>Date de valeur : jour où l'opération passe sur le compte (date du relevé à l'import, ou saisie à la main), ou null.</summary>
+    public DateOnly? DateValeur { get; set; }
 }
 
 /// <summary>Import d'un relevé qui a validé une opération ou un revenu : quand, et la ligne du relevé telle que la banque l'a écrite.</summary>

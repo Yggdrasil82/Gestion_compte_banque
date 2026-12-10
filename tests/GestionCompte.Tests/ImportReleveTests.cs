@@ -404,6 +404,10 @@ public class ImportReleveTests
         Assert.Contains("Validée par l'import du 11/11/2026 à 23:10.", carrefour.Texte());
         Assert.Contains("10/10/2026 « CB CARREFOUR MARKET 09/10/26 » \u221264,20 €", carrefour.Texte());
         Assert.All(octobre.Operations.Where(o => o.IdentifiantBanque is null), o => Assert.Null(o.Trace));
+        // Date de valeur : date du relevé, pour les opérations rapprochées comme pour les nouvelles.
+        Assert.Equal(new DateOnly(2026, 10, 5), octobre.Operations.Single(o => o.Libelle == "Loyer").DateValeur);
+        Assert.Equal(new DateOnly(2026, 10, 10), octobre.Operations.Single(o => o.IdentifiantBanque == "C1").DateValeur);
+        Assert.All(octobre.Operations.Where(o => o.IdentifiantBanque is null), o => Assert.Null(o.DateValeur));
     }
 
     [Fact]

@@ -146,6 +146,7 @@ public static class GuideModules
 
         // Impôts
         ["Revenus de l'année"] = "Chaque revenu des comptes repris sur l'année, avec la façon dont il est imposé (salaire, loyer, non imposable). Saisissez le net imposable de décembre pour être exact.",
+        ["Revenus fonciers : déclaration 2044"] = "Vos logements loués vides, leurs charges, les intérêts du prêt et les travaux (une ligne par facture), puis le comparatif micro-foncier / régime réel et le régime retenu.",
         ["Votre foyer"] = "Situation, nombre de parts, taux de prélèvement à la source, dons, emploi à domicile, versements PER.",
         ["Détail du calcul"] = "Le calcul pas à pas : abattements, barème par part, quotient familial, décote, réductions, et le reste à payer ou à rembourser.",
         ["Pistes pour réduire l'impôt"] = "Le calcul refait avec un changement (versement PER, don, emploi à domicile, option pour le barème) et l'économie obtenue.",

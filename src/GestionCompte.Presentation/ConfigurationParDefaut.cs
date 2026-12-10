@@ -258,6 +258,9 @@ public static class ConfigurationParDefaut
             new Operation("Plein Total", debit: 65.00m) { Enveloppe = "Carburant" },
             new Operation("Remboursement mutuelle", credit: 42.30m),
         });
+        // Date de valeur des opérations pointées (colonne « Date ») : du 3 au 24 novembre.
+        foreach (var (operation, i) in novembre.Operations.Where(o => o.Pointee).Select((o, i) => (o, i)))
+            operation.DateValeur = new DateOnly(2026, 11, Math.Min(3 + i * 2, 24));
 
         // Catégories d'opérations choisies à la main en novembre (captures du rangement par catégorie).
         compte.Configuration.CategoriesOperations.AddRange(new[]

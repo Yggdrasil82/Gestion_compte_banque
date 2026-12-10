@@ -403,7 +403,7 @@ public sealed partial class OperationViewModel : ObservableObject
     /// <summary>Infobulle de la colonne « Virement avec ».</summary>
     public string InfoLien => EstLie
         ? $"Virement lié avec « {CompteLie} » : l'opération inverse ({(Debit > 0 ? "crédit" : "débit")}) y est tenue à jour automatiquement. " +
-          "Le pointage reste propre à chaque compte."
+          "Cocher ou décocher le virement le coche ou le décoche aussi dans l'autre compte."
         : "Choisissez un autre compte pour en faire un virement : l'opération inverse y sera créée automatiquement, dans le même mois.";
 
     public Operation Modele { get; }
@@ -485,6 +485,23 @@ public sealed partial class OperationViewModel : ObservableObject
             _modifie();
         }
     }
+
+    /// <summary>Date de valeur (passage sur le compte) : saisie à la main, sinon date du relevé importé.</summary>
+    public DateTime? DateValeur
+    {
+        get => (Modele.DateValeur ?? Modele.Trace?.DateReleve)?.ToDateTime(TimeOnly.MinValue);
+        set
+        {
+            var date = value is null ? (DateOnly?)null : DateOnly.FromDateTime(value.Value);
+            if (!SetProperty(Modele.DateValeur, date, Modele, (m, v) => m.DateValeur = v))
+                return;
+            OnPropertyChanged(nameof(DateTexte));
+            _modifie();
+        }
+    }
+
+    /// <summary>Date de valeur affichée dans la colonne « Date » (vide si inconnue).</summary>
+    public string DateTexte => DateValeur?.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("fr-FR")) ?? "";
 
     /// <summary>Info-bulle de la ligne : import qui a validé ou ajouté l'opération, ou « Pointée à la main ».</summary>
     public string? Origine => OrigineImport.Texte(Modele.Trace, Modele.IdentifiantBanque, Modele.Pointee, "Validée", "Pointée à la main.", "Importée");

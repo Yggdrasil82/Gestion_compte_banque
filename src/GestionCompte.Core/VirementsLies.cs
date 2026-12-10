@@ -53,7 +53,7 @@ public static class VirementsLies
                 $"C|{charge.Lien}|{charge.Nom}|{charge.Debit}|{charge.Credit}|{charge.Frequence}|{charge.Depart?.Annee}-{charge.Depart?.Mois}\n"));
         foreach (var (periode, operation) in OperationsVers(compte, cible))
             texte.Append(string.Create(CultureInfo.InvariantCulture,
-                $"O|{operation.IdLien}|{periode.Annee}-{periode.Mois}|{operation.Libelle}|{operation.Debit}|{operation.Credit}\n"));
+                $"O|{operation.IdLien}|{periode.Annee}-{periode.Mois}|{operation.Libelle}|{operation.Debit}|{operation.Credit}|{(operation.Pointee ? 1 : 0)}\n"));
         return texte.ToString();
     }
 
@@ -64,7 +64,10 @@ public static class VirementsLies
     /// </summary>
     /// <param name="idSource">Fichier du compte source (« compte.db »).</param>
     /// <param name="idCible">Fichier du compte cible (« compte-2.db »).</param>
-    public static ResultatSynchronisation Synchroniser(CompteBancaire source, string idSource, CompteBancaire cible, string idCible)
+    /// <param name="pointagesAReporter">Liens des virements cochés ou décochés dans la source depuis la dernière fois :
+    /// leur case est recopiée sur le double (un double créé reprend toujours la case de la source).</param>
+    public static ResultatSynchronisation Synchroniser(CompteBancaire source, string idSource, CompteBancaire cible, string idCible,
+        IReadOnlySet<string>? pointagesAReporter = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(cible);
@@ -108,8 +111,13 @@ public static class VirementsLies
             }
             if (double_ is null)
             {
-                double_ = new Operation(operation.Libelle) { IdLien = operation.IdLien };
+                double_ = new Operation(operation.Libelle) { IdLien = operation.IdLien, Pointee = operation.Pointee };
                 mois.Operations.Add(double_);
+                modifie = true;
+            }
+            else if (pointagesAReporter?.Contains(operation.IdLien!) == true && double_.Pointee != operation.Pointee)
+            {
+                double_.Pointee = operation.Pointee;
                 modifie = true;
             }
 
@@ -126,6 +134,16 @@ public static class VirementsLies
 
         return new ResultatSynchronisation(modifie || crees.Count > 0, crees, ignores);
     }
+
+    /// <summary>Case cochée de chaque virement lié du compte (par lien).</summary>
+    public static Dictionary<string, bool> Pointages(CompteBancaire compte) =>
+        compte.Mois.SelectMany(m => m.Operations).Where(o => o.IdLien is not null)
+            .GroupBy(o => o.IdLien!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Pointee, StringComparer.Ordinal);
+
+    /// <summary>Liens des virements dont la case a changé depuis <paramref name="avant"/>.</summary>
+    public static HashSet<string> PointagesModifies(IReadOnlyDictionary<string, bool> avant, IReadOnlyDictionary<string, bool> apres) =>
+        apres.Where(p => avant.TryGetValue(p.Key, out var ancien) && ancien != p.Value).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Charges liées de la source recopiées dans la configuration de la cible (montants inversés).</summary>
     private static bool SynchroniserCharges(CompteBancaire source, string idSource, CompteBancaire cible, string idCible)

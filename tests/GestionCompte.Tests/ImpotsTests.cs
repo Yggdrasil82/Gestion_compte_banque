@@ -174,3 +174,125 @@ public sealed class ImpotsViewModelTests : IDisposable
         Assert.Contains("Voici l'estimation", relu.QuestionAnalyse());
     }
 }
+
+/// <summary>Revenus fonciers au régime réel (déclaration 2044) et comparaison avec le micro-foncier.</summary>
+public sealed class FoncierTests : IDisposable
+{
+    private static readonly ParametresImpot Bareme = new();
+
+    private readonly string _dossier = Directory.CreateDirectory(
+        Path.Combine(Path.GetTempPath(), "GestionCompteTests", Guid.NewGuid().ToString("N"))).FullName;
+
+    public void Dispose() => Directory.Delete(_dossier, recursive: true);
+
+    [Fact]
+    public void Reel_ExempleDeLaRemontee_DeficitDesAutresChargesDeductibleDuRevenuGlobal()
+    {
+        // 9 600 € de loyers, intérêts 2 130,69 €, taxe foncière 497 €, travaux 7 940,08 €, assurance 365,10 €, forfait 20 €.
+        var f = CalculFoncier.Reel(Bareme, new[] { new LogementFiscal("T2", 9_600m, 497m, 365.10m, 0m, 7_940.08m, 2_130.69m) });
+
+        Assert.Equal(20m, f.FraisGestion);
+        Assert.Equal(-1_352.87m, f.Resultat);
+        Assert.Equal(0m, f.Imposable);
+        // Les loyers couvrent les intérêts : tout le déficit vient des autres charges.
+        Assert.Equal(1_352.87m, f.DeficitImputable);
+        Assert.Equal(0m, f.DeficitReportable);
+    }
+
+    [Fact]
+    public void Reel_InteretsSuperieursAuxLoyers_PartDesInteretsSeulementReportable()
+    {
+        // Exemple du BOFiP (BOI-RFPI-BASE-30-20 § 100) : loyers 1 500, intérêts 2 100, autres charges 2 900 (dont le forfait).
+        var p = new ParametresImpot { FraisGestionFoncier = 0m };
+        var f = CalculFoncier.Reel(p, new[] { new LogementFiscal("A", 1_500m, 2_900m, 0m, 0m, 0m, 2_100m) });
+
+        Assert.Equal(-3_500m, f.Resultat);
+        Assert.Equal(2_900m, f.DeficitImputable);
+        Assert.Equal(600m, f.DeficitReportable);
+    }
+
+    [Fact]
+    public void Reel_PlafondDe10700_EtDeficitsAnterieurs()
+    {
+        var gros = CalculFoncier.Reel(Bareme, new[] { new LogementFiscal("A", 5_000m, 0m, 0m, 0m, 20_000m, 1_000m) });
+        Assert.Equal(10_700m, gros.DeficitImputable);
+        Assert.Equal(16_020m - 10_700m, gros.DeficitReportable);
+
+        var benefice = CalculFoncier.Reel(Bareme, new[] { new LogementFiscal("A", 10_000m, 1_000m, 0m, 0m, 0m, 0m) }, deficitsAnterieurs: 2_000m);
+        Assert.Equal(8_980m, benefice.Resultat);
+        Assert.Equal(2_000m, benefice.AnterieursUtilises);
+        Assert.Equal(6_980m, benefice.Imposable);
+    }
+
+    [Fact]
+    public void RepartirLoyers_SaisisEtPartDesComptes()
+    {
+        Assert.Equal(new[] { 4_000m, 3_000m, 3_000m }, CalculFoncier.RepartirLoyers(new decimal?[] { 4_000m, null, null }, 10_000m));
+        Assert.Equal(new[] { 9_600m }, CalculFoncier.RepartirLoyers(new decimal?[] { null }, 9_600m));
+    }
+
+    [Fact]
+    public void Calculer_RegimeReel_DeficitRetireDuRevenuEtPasDePrelevementsSociaux()
+    {
+        var revenus = new[] { new RevenuFiscal("Salaire", TypeRevenuFiscal.Salaire, 40_000m) };
+        var foncier = CalculFoncier.Reel(Bareme, new[] { new LogementFiscal("T2", 9_600m, 497m, 365.10m, 0m, 7_940.08m, 2_130.69m) });
+
+        var micro = CalculImpot.Calculer(Bareme, new FoyerFiscal(), revenus, 0, foncier);
+        var reel = CalculImpot.Calculer(Bareme, new FoyerFiscal { RegimeReelFoncier = true }, revenus, 0, foncier);
+
+        Assert.Equal(6_720m, micro.FoncierImposable);
+        Assert.Equal(1_156m, micro.PrelevementsSociaux); // 6 720 × 17,2 %
+        Assert.Equal(36_000m + 6_720m, micro.RevenuImposable);
+        Assert.True(reel.RegimeReelFoncier);
+        Assert.Equal(0m, reel.PrelevementsSociaux);
+        Assert.Equal(1_353m, reel.DeficitFoncierImpute);
+        Assert.Equal(36_000m - 1_353m, reel.RevenuImposable);
+        Assert.True(reel.Total < micro.Total);
+        Assert.Contains(CalculImpot.Pistes(Bareme, new FoyerFiscal(), revenus, 0, foncier),
+            p => p.Titre == "Location vide : régime réel" && p.Economie > 0);
+    }
+
+    [Fact]
+    public void Module_LogementTravauxEtPret_EnregistresEtCompares()
+    {
+        var configuration = new GestionCompte.Core.Modeles.ConfigurationBudget { PremierMois = new GestionCompte.Core.Modeles.PeriodeMois(2026, 1) };
+        configuration.Revenus.Add(new GestionCompte.Core.Modeles.ModeleRevenu("Salaire", 3_000m));
+        configuration.Revenus.Add(new GestionCompte.Core.Modeles.ModeleRevenu("Loyer Uzeste", 800m));
+        var compte = new GestionCompte.Core.CompteBancaire(configuration);
+        compte.Prets.Add(new GestionCompte.Core.Modeles.PretImmobilier("Prêt Uzeste", 100_000m, 2m, new GestionCompte.Core.Modeles.PeriodeMois(2025, 1),
+            new[] { new GestionCompte.Core.Modeles.PalierPret(240, 0m) }, 0m));
+        compte.Prets[0].Paliers[0] = new GestionCompte.Core.Modeles.PalierPret(240, GestionCompte.Core.Calculs.CalculPret.MensualiteDernierPalier(compte.Prets[0]) ?? 0m);
+
+        var module = new GestionCompte.Presentation.ImpotsViewModel(_dossier, () => new[] { ("Compte", compte) }, new DateTime(2026, 6, 1));
+        module.Actualiser();
+        module.AjouterLogementCommand.Execute(null);
+        var logement = Assert.Single(module.Logements);
+        Assert.Equal(9_600m, logement.LoyersRetenus);
+        logement.TaxeFonciere = 497m;
+        logement.Pret = "Compte › Prêt Uzeste";
+        Assert.True(logement.InteretsRetenus > 1_500m);
+        logement.AjouterTravauxCommand.Execute(null);
+        logement.Travaux[0].Montant = 7_725.70m;
+        logement.Travaux[0].Entreprise = "Artisan carreleur";
+        logement.AjouterTravauxCommand.Execute(null);
+        logement.Travaux[1].Montant = 500m;
+        logement.Travaux[1].Date = new DateTime(2025, 3, 1); // autre année : pas comptée
+        Assert.Equal(7_725.70m, logement.TotalTravaux);
+        Assert.NotNull(module.EstimationMicro);
+        Assert.True(module.ReelConseille);
+        Assert.True(module.RegimeAChanger);
+        Assert.Contains("régime réel est le plus avantageux", module.TexteComparatif);
+        module.Regime = 1;
+        Assert.False(module.RegimeAChanger);
+        Assert.True(module.Estimation.RegimeReelFoncier);
+
+        var relu = new GestionCompte.Presentation.ImpotsViewModel(_dossier, () => new[] { ("Compte", compte) }, new DateTime(2026, 6, 1));
+        relu.Actualiser();
+        var reluLogement = Assert.Single(relu.Logements);
+        Assert.Equal("Compte › Prêt Uzeste", reluLogement.Pret);
+        Assert.Equal(2, reluLogement.Travaux.Count);
+        Assert.Equal("Artisan carreleur", reluLogement.Travaux[0].Entreprise);
+        Assert.Equal(1, relu.Regime);
+        Assert.Equal(module.Estimation.Total, relu.Estimation.Total);
+    }
+}

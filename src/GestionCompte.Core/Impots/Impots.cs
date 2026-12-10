@@ -55,6 +55,12 @@ public sealed class ParametresImpot
 
     public decimal PlafondMicroFoncier { get; set; } = 15_000m;
 
+    /// <summary>Régime réel (2044) : déficit foncier déductible du revenu global chaque année (hors intérêts d'emprunt).</summary>
+    public decimal PlafondDeficitFoncier { get; set; } = 10_700m;
+
+    /// <summary>Régime réel (2044) : forfait par logement pour les frais de gestion (courrier, téléphone, déplacements…).</summary>
+    public decimal FraisGestionFoncier { get; set; } = 20m;
+
     /// <summary>Micro-BIC (location meublée de longue durée) : abattement et plafond des loyers.</summary>
     public decimal AbattementMicroBic { get; set; } = 0.50m;
 
@@ -117,6 +123,12 @@ public sealed class FoyerFiscal
     /// <summary>Gains de bourse imposés au barème plutôt qu'à la flat tax (option globale de la déclaration, case 2OP).</summary>
     public bool OptionBareme { get; set; }
 
+    /// <summary>Location vide déclarée au régime réel (déclaration 2044) plutôt qu'au micro-foncier.</summary>
+    public bool RegimeReelFoncier { get; set; }
+
+    /// <summary>Déficits fonciers des années passées, encore à déduire des loyers.</summary>
+    public decimal DeficitsFonciersAnterieurs { get; set; }
+
     public FoyerFiscal Copier() => (FoyerFiscal)MemberwiseClone();
 }
 
@@ -147,6 +159,15 @@ public sealed record EstimationImpot
     public bool FraisReelsRetenus { get; init; }
     public decimal LoyersNus { get; init; }
     public decimal FoncierImposable { get; init; }
+
+    /// <summary>Location vide au régime réel (déclaration 2044) ; sinon micro-foncier.</summary>
+    public bool RegimeReelFoncier { get; init; }
+
+    /// <summary>Détail du régime réel quand des logements sont saisis (même au micro-foncier, pour comparer), sinon null.</summary>
+    public ResultatFoncier? Foncier { get; init; }
+
+    /// <summary>Déficit foncier déduit du revenu global (régime réel).</summary>
+    public decimal DeficitFoncierImpute { get; init; }
     public decimal LoyersMeubles { get; init; }
     public decimal MeubleImposable { get; init; }
     public decimal DeductionPer { get; init; }
@@ -204,7 +225,10 @@ public sealed record EstimationImpot
 /// <summary>Estimation simplifiée de l'impôt sur le revenu d'un foyer (indicative, sans valeur officielle).</summary>
 public static class CalculImpot
 {
-    public static EstimationImpot Calculer(ParametresImpot p, FoyerFiscal foyer, IEnumerable<RevenuFiscal> revenus, decimal plusValues)
+    /// <param name="foncierReel">Régime réel des logements saisis (déclaration 2044) : ses loyers remplacent ceux des revenus
+    /// « location vide », et il s'applique si le foyer a choisi le régime réel.</param>
+    public static EstimationImpot Calculer(ParametresImpot p, FoyerFiscal foyer, IEnumerable<RevenuFiscal> revenus, decimal plusValues,
+        ResultatFoncier? foncierReel = null)
     {
         ArgumentNullException.ThrowIfNull(p);
         ArgumentNullException.ThrowIfNull(foyer);
@@ -234,11 +258,26 @@ public static class CalculImpot
             netsParPersonne[personne] = montant - deduit;
         }
 
-        var loyersNus = liste.Where(r => r.Type == TypeRevenuFiscal.LoyerNu).Sum(r => r.Montant);
-        var foncier = Arrondi(Math.Max(0, loyersNus) * (1 - p.AbattementMicroFoncier));
-        if (loyersNus > p.PlafondMicroFoncier)
-            remarques.Add($"Loyers de location vide au-dessus de {Montants.Formater(p.PlafondMicroFoncier)} € : le régime réel est obligatoire " +
-                          "(charges réelles déduites). L'estimation garde l'abattement de 30 %.");
+        var loyersNus = foncierReel?.Loyers ?? liste.Where(r => r.Type == TypeRevenuFiscal.LoyerNu).Sum(r => r.Montant);
+        var reel = foncierReel is not null && foyer.RegimeReelFoncier;
+        decimal foncier, deficitFoncier = 0;
+        if (reel)
+        {
+            foncier = Arrondi(foncierReel!.Imposable);
+            deficitFoncier = Arrondi(foncierReel.DeficitImputable);
+            if (foncierReel.DeficitReportable > 0)
+                remarques.Add($"Déficit foncier de {Montants.Formater(foncierReel.DeficitReportable)} € à reporter sur les loyers des 10 années suivantes " +
+                              "(part due aux intérêts d'emprunt, ou au-delà de " + $"{Montants.Formater(p.PlafondDeficitFoncier)} €).");
+        }
+        else
+        {
+            foncier = Arrondi(Math.Max(0, loyersNus) * (1 - p.AbattementMicroFoncier));
+            if (loyersNus > p.PlafondMicroFoncier)
+                remarques.Add($"Loyers de location vide au-dessus de {Montants.Formater(p.PlafondMicroFoncier)} € : le régime réel est obligatoire " +
+                              (foncierReel is null
+                                  ? "(charges réelles déduites). L'estimation garde l'abattement de 30 %."
+                                  : "(charges réelles déduites) : choisissez-le dans « Revenus fonciers (2044) »."));
+        }
         var loyersMeubles = liste.Where(r => r.Type == TypeRevenuFiscal.LoyerMeuble).Sum(r => r.Montant);
         var meuble = Arrondi(Math.Max(0, loyersMeubles) * (1 - p.AbattementMicroBic));
         if (loyersMeubles > p.PlafondMicroBic)
@@ -254,7 +293,7 @@ public static class CalculImpot
                           "d'impôt, peut être plus haut (plafonds non utilisés des 3 années précédentes).");
 
         var bareme = foyer.OptionBareme ? Math.Max(0, plusValues) : 0;
-        var revenuImposable = Math.Max(0, salairesNets + foncier + meuble + bareme - deductionPer);
+        var revenuImposable = Math.Max(0, salairesNets + foncier + meuble + bareme - deductionPer - deficitFoncier);
         var parts = Parts(foyer);
         var (brut, plafonne) = ImpotBareme(p, foyer, revenuImposable, parts);
         var decoteMax = foyer.EnCouple ? p.DecoteCouple : p.DecoteSeul;
@@ -284,6 +323,9 @@ public static class CalculImpot
             FraisReelsRetenus = fraisReels,
             LoyersNus = loyersNus,
             FoncierImposable = foncier,
+            RegimeReelFoncier = reel,
+            Foncier = foncierReel,
+            DeficitFoncierImpute = deficitFoncier,
             LoyersMeubles = loyersMeubles,
             MeubleImposable = meuble,
             DeductionPer = deductionPer,
@@ -354,15 +396,16 @@ public static class CalculImpot
         p.Tranches.Where(t => revenuParPart > t.Seuil).OrderBy(t => t.Seuil).LastOrDefault()?.Taux ?? 0;
 
     /// <summary>Idées chiffrées pour payer moins, en refaisant le calcul avec chaque changement.</summary>
-    public static IReadOnlyList<PisteImpot> Pistes(ParametresImpot p, FoyerFiscal foyer, IReadOnlyList<RevenuFiscal> revenus, decimal plusValues)
+    public static IReadOnlyList<PisteImpot> Pistes(ParametresImpot p, FoyerFiscal foyer, IReadOnlyList<RevenuFiscal> revenus, decimal plusValues,
+        ResultatFoncier? foncierReel = null)
     {
-        var actuel = Calculer(p, foyer, revenus, plusValues);
+        var actuel = Calculer(p, foyer, revenus, plusValues, foncierReel);
         var pistes = new List<PisteImpot>();
         decimal Gain(Action<FoyerFiscal> changement)
         {
             var autre = foyer.Copier();
             changement(autre);
-            return actuel.Total - Calculer(p, autre, revenus, plusValues).Total;
+            return actuel.Total - Calculer(p, autre, revenus, plusValues, foncierReel).Total;
         }
 
         var tmi = Pourcent(actuel.Tmi);
@@ -408,7 +451,7 @@ public static class CalculImpot
         {
             var autre = foyer.Copier();
             autre.OptionBareme = !foyer.OptionBareme;
-            var gain = actuel.Total - Calculer(p, autre, revenus, plusValues).Total;
+            var gain = actuel.Total - Calculer(p, autre, revenus, plusValues, foncierReel).Total;
             if (!foyer.OptionBareme && gain > 0)
                 pistes.Add(new PisteImpot("Bourse : option pour le barème",
                     $"Avec une tranche à {tmi}, déclarer les plus-values au barème (case 2OP) plutôt qu'à la flat tax ferait environ " +
@@ -424,11 +467,25 @@ public static class CalculImpot
                 "pour les mêmes gains (actions européennes seulement, versements jusqu'à 150 000 €).", null));
         }
 
-        if (actuel.LoyersNus > 0)
+        if (foncierReel is not null && actuel.LoyersNus > 0)
+        {
+            var gain = Gain(f => f.RegimeReelFoncier = !f.RegimeReelFoncier);
+            var microPossible = actuel.LoyersNus <= p.PlafondMicroFoncier;
+            if (gain > 0 && (foyer.RegimeReelFoncier ? microPossible : true))
+                pistes.Add(foyer.RegimeReelFoncier
+                    ? new PisteImpot("Location vide : micro-foncier",
+                        $"Avec vos charges, le micro-foncier (30 % retirés des loyers) ferait environ {Montants.Formater(gain)} € de moins. " +
+                        "Une option pour le réel engage pour 3 ans.", gain)
+                    : new PisteImpot("Location vide : régime réel",
+                        $"Déclarer vos charges réelles (déclaration 2044) ferait environ {Montants.Formater(gain)} € de moins que le micro-foncier. " +
+                        "L'option pour le réel engage pour 3 ans.", gain));
+        }
+        else if (actuel.LoyersNus > 0)
             pistes.Add(new PisteImpot("Location vide : régime réel",
                 "Le micro-foncier retire 30 % des loyers pour les charges. Si vos charges réelles (intérêts d'emprunt, travaux, taxe foncière, " +
                 "assurance, gestion) dépassent 30 % des loyers, le régime réel (déclaration 2044) est plus intéressant ; un déficit foncier " +
-                "se déduit du revenu global jusqu'à 10 700 € par an. Le choix vaut pour 3 ans.", null));
+                "se déduit du revenu global jusqu'à 10 700 € par an (hors intérêts d'emprunt). Le choix vaut pour 3 ans : saisissez vos logements " +
+                "dans « Revenus fonciers (2044) » pour comparer.", null));
         if (actuel.LoyersMeubles > 0)
             pistes.Add(new PisteImpot("Location meublée : régime réel (LMNP)",
                 "Au réel, l'amortissement du logement et du mobilier s'ajoute aux charges : les loyers meublés ne sont souvent plus imposés " +
