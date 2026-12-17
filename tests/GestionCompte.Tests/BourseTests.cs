@@ -490,11 +490,17 @@ public sealed class BourseTests : IDisposable
             new DateTime(2026, 11, 15), _ => ConfigurationParDefaut.ExportBourseDemo());
         Assert.True(vm.Vide);
 
+        var imports = 0;
+        vm.ImportTermine += (_, _) => imports++;
         vm.Importer("export.csv");
         Assert.Equal("13 opérations importées.", vm.Statut);
+        Assert.Equal(new DateOnly(2026, 11, 15), compte.DateDernierImport);
+        Assert.NotNull(compte.DerniereOperationImportee);
         vm.Importer("export.csv");
         Assert.Equal("0 opération importée, 13 déjà présentes.", vm.Statut);
-        Assert.Equal(1, enregistrements);
+        // Même sans nouvelle opération, l'import est retenu (date affichée sous « Importer un relevé… »).
+        Assert.Equal(2, enregistrements);
+        Assert.Equal(2, imports);
         Assert.False(vm.Vide);
         Assert.True(vm.AEnveloppes);
         Assert.Equal(4, vm.Positions.Count);

@@ -538,16 +538,28 @@ public sealed partial class BourseViewModel : ObservableObject
         }
 
         var (ajoutees, corrigees) = Portefeuille.Importer(lecture.Operations);
+        // Comme pour un compte courant : date de la dernière opération et jour de l'import, sous « Importer un relevé… ».
+        if (lecture.Operations.Count > 0)
+        {
+            var derniere = DateOnly.FromDateTime(lecture.Operations.Max(o => o.Date));
+            if (_compte.DerniereOperationImportee is not { } avant || derniere > avant)
+                _compte.DerniereOperationImportee = derniere;
+            _compte.DateDernierImport = DateOnly.FromDateTime(_aujourdhui);
+        }
         var deja = lecture.Operations.Count - ajoutees - corrigees;
         Statut = $"{ajoutees} opération{(ajoutees > 1 ? "s" : "")} importée{(ajoutees > 1 ? "s" : "")}"
                  + (corrigees > 0 ? $", {corrigees} corrigée{(corrigees > 1 ? "s" : "")}" : "")
                  + (deja > 0 ? $", {deja} déjà présente{(deja > 1 ? "s" : "")}" : "")
                  + (lecture.Ignorees > 0 ? $", {lecture.Ignorees} ligne{(lecture.Ignorees > 1 ? "s" : "")} illisible{(lecture.Ignorees > 1 ? "s" : "")}" : "")
                  + ".";
-        if (ajoutees + corrigees > 0)
+        if (ajoutees + corrigees > 0 || lecture.Operations.Count > 0)
             _donneesModifiees();
         Recalculer();
+        ImportTermine?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Après un import : la barre de gauche affiche la nouvelle date du dernier import.</summary>
+    public event EventHandler? ImportTermine;
 
     private bool PeutActualiser() => !EnCours && (!Portefeuille.Vide || Portefeuille.Idees.Count > 0);
 

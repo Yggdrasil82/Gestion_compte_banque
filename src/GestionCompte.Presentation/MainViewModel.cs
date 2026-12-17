@@ -1289,7 +1289,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// de cette date sur le site de la banque ; vide si aucun relevé n'a été importé dans ce compte.
     /// </summary>
     public string TexteDernierImport =>
-        _compte?.DerniereOperationImportee is { } derniere
+        (_compte?.DerniereOperationImportee ?? DerniereOperationBourse()) is { } derniere
             ? $"Dernière opération importée : {derniere:dd/MM/yyyy}" +
               (_compte.DateDernierImport is { } le ? $" (import du {le:dd/MM/yyyy})" : "")
             : _compte?.DernierMoisImporte is { } mois
@@ -1297,6 +1297,10 @@ public sealed partial class MainViewModel : ObservableObject
                 : "";
 
     public bool AvecDernierImport => TexteDernierImport.Length > 0;
+
+    /// <summary>Compte de bourse importé avant la 2.25.1 (sans date retenue) : date de sa dernière opération.</summary>
+    private DateOnly? DerniereOperationBourse() =>
+        _compte is { Portefeuille.Vide: false } compte ? DateOnly.FromDateTime(compte.Portefeuille.Operations.Max(o => o.Date)) : null;
 
     private void ReconstruirePrevisionnel()
     {
@@ -1317,6 +1321,11 @@ public sealed partial class MainViewModel : ObservableObject
                 NomCompte = CompteActif,
             };
             Bourse.AnalyseDemandee += (_, question) => AnalyserPortefeuille(question);
+            Bourse.ImportTermine += (_, _) =>
+            {
+                OnPropertyChanged(nameof(TexteDernierImport));
+                OnPropertyChanged(nameof(AvecDernierImport));
+            };
         }
         Bilan = new BilanViewModel(_compte, _moisDuJour, _dialogues) { EnvoiParMailPossible = Apparence.ModuleMail };
         Bilan.EnvoiParMailDemande += (_, _) =>
