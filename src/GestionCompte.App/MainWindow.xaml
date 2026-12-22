@@ -240,6 +240,10 @@
 
             <!-- Aide de l'écran affiché (2.24.0) : visite guidée et chapitre du manuel. -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,22,0">
+                <Button Click="Calculatrice_Click" Padding="10,3" FontSize="12"
+                        ToolTip="Ouvrir la calculatrice (Ctrl+K). Un calcul se tape aussi dans une case de montant : 45,90+12">
+                    <TextBlock Text="🧮 Calculatrice" />
+                </Button>
                 <Button x:Name="BoutonVisite" Click="Visite_Click" Padding="10,3" FontSize="12"
                         ToolTip="Découvrir cet écran zone par zone (Échap pour arrêter, flèches pour avancer)">
                     <TextBlock Text="🎓 Visite guidée" />

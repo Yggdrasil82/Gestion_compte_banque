@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using GestionCompte.Presentation;
 
 namespace GestionCompte.App;
@@ -18,6 +19,28 @@ public partial class MainWindow : Window
         InitializeComponent();
         // Suivi sur la barre elle-même : elle reçoit aussi le contexte quand son contenu est rendu ailleurs (captures).
         BarreBudget.DataContextChanged += (_, _) => Suivre((BarreBudget.DataContext as MainViewModel)?.Apparence);
+        // Ctrl+K : calculatrice (2.26.0).
+        var ouvrir = new RoutedCommand();
+        CommandBindings.Add(new CommandBinding(ouvrir, (_, _) => OuvrirCalculatrice()));
+        InputBindings.Add(new KeyBinding(ouvrir, Key.K, ModifierKeys.Control));
+    }
+
+    private FenetreCalculatrice? _calculatrice;
+
+    /// <summary>Calcul et historique gardés pendant toute la session.</summary>
+    public CalculatriceViewModel Calculatrice { get; } = new();
+
+    private void Calculatrice_Click(object sender, RoutedEventArgs e) => OuvrirCalculatrice();
+
+    /// <summary>Ouvre la calculatrice (ou la ramène devant si elle est déjà ouverte).</summary>
+    public FenetreCalculatrice OuvrirCalculatrice()
+    {
+        _calculatrice ??= new FenetreCalculatrice(Calculatrice) { Owner = this };
+        if (!_calculatrice.IsVisible)
+            _calculatrice.Show();
+        _calculatrice.Activate();
+        _calculatrice.FocaliserSaisie();
+        return _calculatrice;
     }
 
     /// <summary>« Visite guidée » : les cartes de l'écran affiché, l'une après l'autre.</summary>

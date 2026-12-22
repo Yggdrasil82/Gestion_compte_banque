@@ -572,6 +572,16 @@ internal static class Captures
                 coches: true, "Lignes ajoutées : Enveloppe « Cadeaux ».", "Appliquer") { Width = 560 },
                 Path.Combine(dossier, "49-appliquer-configuration.png"));
 
+            // Calculatrice (2.26.0) : deux calculs dans l'historique et un en cours.
+            var calculatrice = new CalculatriceViewModel { Copier = _ => { } };
+            foreach (var calcul in new[] { "45,90+12", "1 250-20%", "3*19,99" })
+            {
+                calculatrice.Expression = calcul;
+                calculatrice.EgalCommand.Execute(null);
+            }
+            calculatrice.Expression = "(820+64,50)/2";
+            await CapturerFenetre(new FenetreCalculatrice(calculatrice), Path.Combine(dossier, "65-calculatrice.png"));
+
             Directory.Delete(dossierDemo, true);
             Directory.Delete(dossierReleve, true);
             Directory.Delete(dossierPC, true);
