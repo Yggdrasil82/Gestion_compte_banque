@@ -142,6 +142,25 @@ public sealed partial class MoisViewModel : ObservableObject
     [ObservableProperty] private decimal _totalCredits;
     [ObservableProperty] private decimal _soldeFin;
 
+    /// <summary>Fin de mois sans le reste des enveloppes (2.26.0).</summary>
+    [ObservableProperty] private decimal _soldeFinSansEnveloppes;
+
+    /// <summary>Ancien solde + revenus reçus + opérations pointées (2.26.0).</summary>
+    [ObservableProperty] private decimal _soldePointe;
+
+    /// <summary>Un reste d'enveloppe est compté dans la fin de mois : la tuile le rappelle.</summary>
+    public bool AvecReserve => TotalReserveEnveloppes > 0;
+
+    /// <summary>Reste de chaque enveloppe compté dans la fin de mois (info-bulle de « Réservé »).</summary>
+    [ObservableProperty] private string _detailReserve = "";
+
+    public bool SoldeFinSansEnveloppesNegatif => SoldeFinSansEnveloppes < 0;
+    public bool SoldePointeNegatif => SoldePointe < 0;
+
+    partial void OnSoldeFinSansEnveloppesChanged(decimal value) => OnPropertyChanged(nameof(SoldeFinSansEnveloppesNegatif));
+    partial void OnSoldePointeChanged(decimal value) => OnPropertyChanged(nameof(SoldePointeNegatif));
+    partial void OnTotalReserveEnveloppesChanged(decimal value) => OnPropertyChanged(nameof(AvecReserve));
+
     /// <summary>Réservé pour les enveloppes + débits des opérations.</summary>
     [ObservableProperty] private decimal _depensesPrevues;
 
@@ -173,6 +192,12 @@ public sealed partial class MoisViewModel : ObservableObject
         TotalDebits = _mois.Operations.Sum(o => o.Debit);
         TotalCredits = _mois.Operations.Sum(o => o.Credit);
         SoldeFin = resultat.SoldeFinPrevisionnel;
+        SoldeFinSansEnveloppes = resultat.SoldeFinSansEnveloppes;
+        SoldePointe = resultat.SoldePointe;
+        DetailReserve = resultat.Enveloppes.Any(e => e.Reste > 0)
+            ? "Reste des enveloppes compté comme dépensé dans la fin de mois : "
+              + string.Join(", ", resultat.Enveloppes.Where(e => e.Reste > 0).Select(e => $"{e.Nom} {Montants.Formater(e.Reste)} €")) + "."
+            : "Toutes les enveloppes sont dépensées : rien n'est réservé.";
         DepensesPrevues = TotalReserveEnveloppes + TotalDebits;
 
         foreach (var (vm, etat) in Enveloppes.Zip(resultat.Enveloppes))

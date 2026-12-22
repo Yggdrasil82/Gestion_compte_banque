@@ -355,7 +355,8 @@
                     <TextBlock Grid.Row="2" Text="= Solde de départ" FontWeight="Bold" VerticalAlignment="Center" />
                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SoldeDepart, Converter={StaticResource Euros}}"
                                FontWeight="Bold" VerticalAlignment="Center" />
-                    <TextBlock Grid.Row="3" Text="− Réservé (enveloppes)" Style="{StaticResource Discret}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="3" Text="− Réservé (enveloppes)" Style="{StaticResource Discret}" VerticalAlignment="Center"
+                               ToolTip="{Binding DetailReserve}" Cursor="Help" />
                     <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding TotalReserveEnveloppes, Converter={StaticResource Euros}}"
                                Foreground="{DynamicResource Negatif}" VerticalAlignment="Center" />
                     <TextBlock Grid.Row="4" Text="− Débits" Style="{StaticResource Discret}" VerticalAlignment="Center" />
@@ -364,6 +365,26 @@
                     <TextBlock Grid.Row="5" Text="+ Crédits" Style="{StaticResource Discret}" VerticalAlignment="Center" />
                     <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding TotalCredits, Converter={StaticResource Euros}}"
                                Foreground="{DynamicResource Positif}" VerticalAlignment="Center" />
+                </Grid>
+                <!-- 2.26.0 : fin de mois, sans le reste des enveloppes, et solde pointé. -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="24" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="= Fin de mois" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding SoldeFin, Converter={StaticResource Euros}}" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Text="Si les enveloppes ne sont pas finies" Style="{StaticResource Discret}" VerticalAlignment="Center"
+                               ToolTip="Fin de mois sans le reste des enveloppes : seules les dépenses déjà saisies sont comptées." />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SoldeFinSansEnveloppes, Converter={StaticResource Euros}}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Text="Solde pointé (passé en banque)" Style="{StaticResource Discret}" VerticalAlignment="Center"
+                               ToolTip="Ancien solde + revenus reçus + opérations pointées : ce qui est déjà passé sur le compte." />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SoldePointe, Converter={StaticResource Euros}}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </Grid>
             </StackPanel>
         </DataTemplate>
@@ -498,6 +519,10 @@
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock FontSize="11" Margin="0,2,0,0" Visibility="{Binding AvecReserve, Converter={StaticResource Visible}}"
+                                       ToolTip="{Binding DetailReserve}" Cursor="Help">
+                                <Run Text="ⓘ" Foreground="{DynamicResource Avertissement}" FontWeight="Bold" /><Run Text=" Sans le reste des enveloppes : " Foreground="{DynamicResource TexteDiscret}" /><Run Text="{Binding SoldeFinSansEnveloppes, Mode=OneWay, Converter={StaticResource Euros}}" FontWeight="SemiBold" />
                             </TextBlock>
                         </StackPanel>
                         <StackPanel Margin="0,0,32,0" VerticalAlignment="Center"

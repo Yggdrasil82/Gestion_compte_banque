@@ -36,6 +36,15 @@ public sealed record ResultatMois(
 
     /// <summary>Solde prévisionnel de fin de mois (cellule K5 d'Excel).</summary>
     public decimal SoldeFinPrevisionnel => Lignes.Count == 0 ? SoldeDepart : Lignes[^1].Solde;
+
+    /// <summary>Reste des enveloppes pas encore dépensé, compté comme dépensé dans la fin de mois.</summary>
+    public decimal ReserveEnveloppes => Enveloppes.Sum(e => e.Reste);
+
+    /// <summary>Fin de mois si le reste des enveloppes n'est pas dépensé (seules les dépenses déjà saisies comptent).</summary>
+    public decimal SoldeFinSansEnveloppes => SoldeFinPrevisionnel + ReserveEnveloppes;
+
+    /// <summary>Solde pointé : ancien solde, revenus reçus et opérations pointées (ce qui est passé en banque).</summary>
+    public decimal SoldePointe { get; init; }
 }
 
 /// <summary>Calcule les soldes d'un mois, comme le faisaient les formules du fichier Excel.</summary>
@@ -77,6 +86,8 @@ public static class CalculateurMois
         {
             AncienSoldeCalcule = ancienSoldeCalcule,
             AncienSoldeEstCorrige = mois.AncienSoldeCorrige is not null,
+            SoldePointe = ancienSolde + mois.Revenus.Where(r => r.Recu).Sum(r => r.Montant)
+                          + mois.Operations.Where(o => o.Pointee).Sum(o => o.Credit - o.Debit),
         };
     }
 

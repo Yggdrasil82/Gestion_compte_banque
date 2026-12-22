@@ -90,3 +90,29 @@ public sealed class CalculatriceViewModelTests
         Assert.Equal("1/3 → 0,333333", "1/3 → " + GestionCompte.Presentation.CalculatriceViewModel.Formater(1m / 3m));
     }
 }
+
+/// <summary>Fin de mois sans le reste des enveloppes et solde pointé (2.26.0).</summary>
+public sealed class FinDeMoisTests
+{
+    [Fact]
+    public void FinDeMois_SansEnveloppesEtPointe()
+    {
+        var mois = new GestionCompte.Core.Modeles.MoisBudget(new GestionCompte.Core.Modeles.PeriodeMois(2026, 12));
+        mois.Revenus.Add(new GestionCompte.Core.Modeles.LigneRevenu("Salaire", 2_000m) { Recu = true });
+        mois.Revenus.Add(new GestionCompte.Core.Modeles.LigneRevenu("CAF", 200m));
+        mois.Enveloppes.Add(new GestionCompte.Core.Modeles.LigneEnveloppe("Courses", 400m));
+        mois.Enveloppes.Add(new GestionCompte.Core.Modeles.LigneEnveloppe("Carburant", 80m));
+        mois.Operations.Add(new GestionCompte.Core.Modeles.Operation("Leclerc", 450m) { Enveloppe = "Courses", Pointee = true });
+        mois.Operations.Add(new GestionCompte.Core.Modeles.Operation("Total", 30.01m) { Enveloppe = "Carburant", Pointee = true });
+        mois.Operations.Add(new GestionCompte.Core.Modeles.Operation("Loyer", 800m));
+
+        var r = GestionCompte.Core.Calculs.CalculateurMois.Calculer(mois, -241.53m);
+
+        // −241,53 + 2 200 − 49,99 (reste Carburant ; Courses dépassée) − 1 280,01
+        Assert.Equal(49.99m, r.ReserveEnveloppes);
+        Assert.Equal(628.47m, r.SoldeFinPrevisionnel);
+        Assert.Equal(678.46m, r.SoldeFinSansEnveloppes);
+        // −241,53 + 2 000 (reçu) − 450 − 30,01 (pointées)
+        Assert.Equal(1_278.46m, r.SoldePointe);
+    }
+}
