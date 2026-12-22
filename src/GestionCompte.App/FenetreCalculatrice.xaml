@@ -32,7 +32,7 @@
                            Foreground="{DynamicResource Accent1}" Margin="0,2,0,0" />
             </StackPanel>
         </Border>
-        <TextBlock Text="{Binding Message}" Style="{StaticResource Discret}" FontSize="12" TextWrapping="Wrap" Margin="2,6,2,0">
+        <TextBlock Text="{Binding Message}" FontSize="12" TextWrapping="Wrap" Margin="2,6,2,0">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource Discret}">
                     <Style.Triggers>
@@ -90,7 +90,7 @@
 
         <!-- Historique -->
         <TextBlock Text="Historique" FontWeight="SemiBold" Margin="2,14,0,4" />
-        <TextBlock Style="{StaticResource Discret}" FontSize="12" Margin="2,0,0,0" Text="Les calculs validés avec « = » s'affichent ici (cliquez pour les reprendre).">
+        <TextBlock FontSize="12" Margin="2,0,0,0" Text="Les calculs validés avec « = » s'affichent ici (cliquez pour les reprendre).">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource Discret}">
                     <Style.Triggers>
