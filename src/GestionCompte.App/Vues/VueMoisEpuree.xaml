@@ -520,9 +520,9 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <TextBlock FontSize="11" Margin="0,2,0,0" Visibility="{Binding AvecReserve, Converter={StaticResource Visible}}"
+                            <TextBlock FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap" Visibility="{Binding AvecReserve, Converter={StaticResource Visible}}"
                                        ToolTip="{Binding DetailReserve}" Cursor="Help">
-                                <Run Text="ⓘ" Foreground="{DynamicResource Avertissement}" FontWeight="Bold" /><Run Text=" Sans le reste des enveloppes : " Foreground="{DynamicResource TexteDiscret}" /><Run Text="{Binding SoldeFinSansEnveloppes, Mode=OneWay, Converter={StaticResource Euros}}" FontWeight="SemiBold" />
+                                <Run Text="ⓘ" Foreground="{DynamicResource Avertissement}" FontWeight="Bold" /><Run Text=" Hors enveloppes : " Foreground="{DynamicResource TexteDiscret}" /><Run Text="{Binding SoldeFinSansEnveloppes, Mode=OneWay, Converter={StaticResource Euros}}" FontWeight="SemiBold" />
                             </TextBlock>
                         </StackPanel>
                         <StackPanel Margin="0,0,32,0" VerticalAlignment="Center"
